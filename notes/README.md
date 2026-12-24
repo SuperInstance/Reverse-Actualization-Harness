@@ -13,3 +13,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [006 From mending the fleet](006-from-mending-the-fleet.md) | what repairing the other repos says about this one |
 | [007 Label the picture](007-label-the-picture.md) | drawn, simulated, shadowed, real: who may say "is" |
 | [008 Find the smaller shape](008-find-the-smaller-shape.md) | what faster arithmetic taught us, and why "real" needs a size |
+| [009 Say what you did not bind](009-say-what-you-did-not-bind.md) | the gap list is an output, two verdicts are never one, and the checker writes its own record |
