@@ -15,3 +15,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [008 Find the smaller shape](008-find-the-smaller-shape.md) | what faster arithmetic taught us, and why "real" needs a size |
 | [009 Say what you did not bind](009-say-what-you-did-not-bind.md) | the gap list is an output, two verdicts are never one, and the checker writes its own record |
 | [010 Rank the pilots, miss the compass](010-rank-the-pilots-miss-the-compass.md) | a wrong compass moves the order not at all, so the stop rule wants a level beside the order |
+| [011 Say what the number means](011-say-what-the-number-means.md) | a number is four numbers, and the frame is the one nobody writes down |
