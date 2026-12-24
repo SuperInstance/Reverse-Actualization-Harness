@@ -21,6 +21,6 @@ A rotation *is* a point on that sphere. A weight has only been drawn there.
 - **Ask it of the picture first.** For each part: is this where the thing is, or where we drew it? It costs a minute.
 - **Shuffle test.** If you can shuffle the parts and nothing changes in how the thing works, then their places mean nothing, and no clever arrangement will help. For the network that settled it at once.
 - **Ask what the plain version gets.** Thirteen icosahedral points sounded good until they stood next to twenty-seven in a plain grid. The icosahedron made a fine network until somebody tried a braided ring.
-- **Write down the "no" with its reason.** Ten of the sixteen are rocks. With the reason beside it, a rock is worth nearly as much as a harbour.
+- **Write down the "no" with its reason.** Nine of the sixteen are rocks. With the reason beside it, a rock is worth nearly as much as a harbour.
 
 The long version is a paper in [plato-papers](https://github.com/SuperInstance/plato-papers/pull/2).
