@@ -18,3 +18,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [011 Say what the number means](011-say-what-the-number-means.md) | a number is four numbers, and the frame is the one nobody writes down |
 | [012 The game that forgot what it is for](012-the-game-that-forgot-what-it-is-for.md) | a game that charges nothing for ram work ranks the same, so the objective needs a person, not a gate |
 | [013 One fact per line, and the questions it buys](013-one-fact-per-line.md) | the smaller artifact was the less answerable one, measured on a receipt chain |
+| [014 One fact per line is the index, not the log](014-one-fact-per-line-is-the-index.md) | the split is seven times dearer on every scan, and turns a hole into an answer |
