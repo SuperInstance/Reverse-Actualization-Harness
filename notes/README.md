@@ -1,0 +1,11 @@
+# Notes
+
+Loose thinking, dated, pushed as it comes. **The notes are allowed to disagree** with the README and with each other. Nothing here is a decision. When the
+idea gets its shape, the useful parts move into it and the rest stays as the record of what was considered.
+
+| Note | In one line |
+|---|---|
+| [001 First reading](001-first-reading.md) | what the idea is, said back, and the question it hangs on |
+| [002 Objections](002-objections.md) | the case against, with papers |
+| [003 The autopilot, smallest honest version](003-smallest-autopilot.md) | a demo that never touches the rudder |
+| [004 What the fleet already has](004-what-the-fleet-already-has.md) | parts in other repos that could carry this |
