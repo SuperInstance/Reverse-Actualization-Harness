@@ -20,3 +20,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [013 One fact per line, and the questions it buys](013-one-fact-per-line.md) | the smaller artifact was the less answerable one, measured on a receipt chain |
 | [014 One fact per line is the index, not the log](014-one-fact-per-line-is-the-index.md) | the split is seven times dearer on every scan, and turns a hole into an answer |
 | [015 A close marker cannot mark a lost tail](015-close-marker-cannot-mark-a-lost-tail.md) | every shape reads a cleanly stopped tail as complete, so coverage needs a witness outside the writer |
+| [016 Leave it ashore](016-leave-it-ashore.md) | small parts, a small engine, and only what the voyage needs on board |
