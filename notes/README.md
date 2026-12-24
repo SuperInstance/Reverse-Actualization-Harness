@@ -12,3 +12,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [005 Which game is good enough?](005-which-game-is-good-enough.md) | a small experiment, which disagrees with 002 in one place |
 | [006 From mending the fleet](006-from-mending-the-fleet.md) | what repairing the other repos says about this one |
 | [007 Label the picture](007-label-the-picture.md) | drawn, simulated, shadowed, real: who may say "is" |
+| [008 Find the smaller shape](008-find-the-smaller-shape.md) | what faster arithmetic taught us, and why "real" needs a size |
