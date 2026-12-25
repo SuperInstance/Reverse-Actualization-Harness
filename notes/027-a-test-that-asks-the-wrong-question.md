@@ -12,7 +12,7 @@ In the same hour: a file that a program wrote, with a test and a cheerful messag
 
 ## The larger rock
 
-The roadmap was built on a sentence: rounding drift is what breaks control loops. Nobody had measured it. We ran an oscillator for 100 million steps. With 64-bit floats the error was that of the step size, and nothing more could be seen. Fixed point with 16 fraction bits was a hundred times worse. Snapping a direction at every step added error too.
+The roadmap was built on a sentence: rounding drift is what breaks control loops. Nobody had measured it. We ran an oscillator for 100 million steps. With 64-bit floats the error was that of the step size, and nothing more could be seen. Fixed point with 16 fraction bits was a hundred times worse. (*Later: about 25 times, with better rounding. See [028](028-i-do-not-know-is-not-a-zero.md).*) Snapping a direction at every step added error too.
 
 The work is still worth doing, for another reason: whole numbers give the same bits everywhere, and can be run backwards to the exact start.
 
