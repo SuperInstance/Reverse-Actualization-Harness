@@ -33,3 +33,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [026 Toss a coin before you push](026-toss-a-coin-before-you-push.md) | what copies you cannot copy a coin, so an assumption about the world becomes a fact that you made |
 | [027 A test that asks the wrong question](027-a-test-that-asks-the-wrong-question.md) | an inverse with the wrong sign and a passing test, and a plan whose first sentence nobody had measured |
 | [028 I do not know is not a zero](028-i-do-not-know-is-not-a-zero.md) | a broken sensor that passes every check, a fourth word that knows when to stop asking, and what trying everything found |
+| [029 A little of everything, before all of a little](029-a-little-of-everything.md) | two bits of 32 settle most questions, how to know beforehand, and a clever part that was better left out |
