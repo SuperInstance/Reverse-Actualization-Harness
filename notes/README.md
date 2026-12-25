@@ -22,3 +22,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [015 A close marker cannot mark a lost tail](015-close-marker-cannot-mark-a-lost-tail.md) | every shape reads a cleanly stopped tail as complete, so coverage needs a witness outside the writer |
 | [016 Leave it ashore](016-leave-it-ashore.md) | small parts, a small engine, and only what the voyage needs on board |
 | [017 Does the thing live there?](017-does-the-thing-live-there.md) | a shape helps when the thing is really on it, and the shuffle test that tells |
+| [018 Time is the steady thrust](018-time-is-the-steady-thrust.md) | a clock gives ratios, a push gives scale: what can be learned from looking and what cannot |
