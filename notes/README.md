@@ -29,3 +29,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [022 Keep it exactly, drop it, or wait for a push](022-keep-it-exactly-drop-it-or-wait.md) | one rule for what to do with scale, rooms and addresses, and a log that is the same in three worlds until the engine pushes |
 | [023 A check value must be able to fail](023-a-check-value-must-be-able-to-fail.md) | eleven cheap testers, two programs that agreed with each other and with our example, and 97 percent of the answers wrong |
 | [024 Write the law again as if nothing came before](024-write-the-law-again-as-if-nothing-came-before.md) | a loop of 26 cuts whose memory cancels, and a quick way that may agree or be silent |
+| [025 Let the answer be infinite](025-let-the-answer-be-infinite.md) | on the right scale "I do not know" is a number like any other, and an other that copies you cannot be found out |
