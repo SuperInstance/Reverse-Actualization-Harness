@@ -34,3 +34,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [027 A test that asks the wrong question](027-a-test-that-asks-the-wrong-question.md) | an inverse with the wrong sign and a passing test, and a plan whose first sentence nobody had measured |
 | [028 I do not know is not a zero](028-i-do-not-know-is-not-a-zero.md) | a broken sensor that passes every check, a fourth word that knows when to stop asking, and what trying everything found |
 | [029 A little of everything, before all of a little](029-a-little-of-everything.md) | two bits of 32 settle most questions, how to know beforehand, and a clever part that was better left out |
+| [030 The guard who cannot see](030-the-guard-who-cannot-see.md) | checks that say "fine" when they could not look, what a newcomer finds in an hour, and a page that had to shrink |
