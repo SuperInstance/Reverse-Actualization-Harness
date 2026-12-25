@@ -30,3 +30,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [023 A check value must be able to fail](023-a-check-value-must-be-able-to-fail.md) | eleven cheap testers, two programs that agreed with each other and with our example, and 97 percent of the answers wrong |
 | [024 Write the law again as if nothing came before](024-write-the-law-again-as-if-nothing-came-before.md) | a loop of 26 cuts whose memory cancels, and a quick way that may agree or be silent |
 | [025 Let the answer be infinite](025-let-the-answer-be-infinite.md) | on the right scale "I do not know" is a number like any other, and an other that copies you cannot be found out |
+| [026 Toss a coin before you push](026-toss-a-coin-before-you-push.md) | what copies you cannot copy a coin, so an assumption about the world becomes a fact that you made |
