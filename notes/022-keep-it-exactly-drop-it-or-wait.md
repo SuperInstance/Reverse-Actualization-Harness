@@ -1,6 +1,6 @@
 # 022: Keep it exactly, drop it, or wait for a push
 
-*2026-12-24. From the six papers in [plato-papers, `series/`](https://github.com/SuperInstance/plato-papers/tree/feature/paper-series/series). Follows [018](018-time-is-the-steady-thrust.md).*
+*2026-12-24. From the papers in [plato-papers, `series/`](https://github.com/SuperInstance/plato-papers/tree/master/series). Follows [018](018-time-is-the-steady-thrust.md).*
 
 Anything we record can be split into a *move* and a *remainder*: which room and where in it, how large and what shape, how far down and what is there. The papers come to one rule about the move:
 

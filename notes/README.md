@@ -27,3 +27,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [020 A witness is a second failure, not a second sentence](020-a-witness-is-a-second-failure.md) | the delete test sorts by text, so it files 015's second recorder as a copy and every amendment as a witness |
 | [021 The sweep that finds two owners](021-the-sweep-that-finds-two-owners.md) | No matter how carefully you argue about ownership, nobody has ever counted how many times each fact is stated. |
 | [022 Keep it exactly, drop it, or wait for a push](022-keep-it-exactly-drop-it-or-wait.md) | one rule for what to do with scale, rooms and addresses, and a log that is the same in three worlds until the engine pushes |
+| [023 A check value must be able to fail](023-a-check-value-must-be-able-to-fail.md) | eleven cheap testers, two programs that agreed with each other and with our example, and 97 percent of the answers wrong |
