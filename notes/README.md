@@ -26,3 +26,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [019 Every amendment left the old rule standing](019-every-amendment-left-the-old-rule-standing.md) | seven notes state the gate, one clause has a run behind it, and a copy is not a witness |
 | [020 A witness is a second failure, not a second sentence](020-a-witness-is-a-second-failure.md) | the delete test sorts by text, so it files 015's second recorder as a copy and every amendment as a witness |
 | [021 The sweep that finds two owners](021-the-sweep-that-finds-two-owners.md) | No matter how carefully you argue about ownership, nobody has ever counted how many times each fact is stated. |
+| [022 Keep it exactly, drop it, or wait for a push](022-keep-it-exactly-drop-it-or-wait.md) | one rule for what to do with scale, rooms and addresses, and a log that is the same in three worlds until the engine pushes |
