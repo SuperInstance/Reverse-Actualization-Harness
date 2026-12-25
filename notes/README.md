@@ -25,3 +25,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [018 Time is the steady thrust](018-time-is-the-steady-thrust.md) | a clock gives ratios, a push gives scale: what can be learned from looking and what cannot |
 | [019 Every amendment left the old rule standing](019-every-amendment-left-the-old-rule-standing.md) | seven notes state the gate, one clause has a run behind it, and a copy is not a witness |
 | [020 A witness is a second failure, not a second sentence](020-a-witness-is-a-second-failure.md) | the delete test sorts by text, so it files 015's second recorder as a copy and every amendment as a witness |
+| [021 The sweep that finds two owners](021-the-sweep-that-finds-two-owners.md) | No matter how carefully you argue about ownership, nobody has ever counted how many times each fact is stated. |
