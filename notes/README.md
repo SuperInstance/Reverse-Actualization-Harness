@@ -37,3 +37,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [030 The guard who cannot see](030-the-guard-who-cannot-see.md) | checks that say "fine" when they could not look, what a newcomer finds in an hour, and a page that had to shrink |
 | [031 The second pair of eyes](031-the-second-pair-of-eyes.md) | what a fresh reader finds behind green checks, judges from outside, and a crate whose name knew what it was for |
 | [032 The sweep finds the quotations, not the owners](032-the-sweep-finds-the-quotations.md) | the sweep 021 left unrun finds only furniture and quotes, and keying on facts instead finds a schema with four owners that disagree |
+| [033 Two clocks must agree before a minute can be missing](033-two-clocks-must-agree-before-a-minute-is-missing.md) | an independent recorder's own clock owns the minute too, and 015's interval bound omits the unrecorded offset and drift |
