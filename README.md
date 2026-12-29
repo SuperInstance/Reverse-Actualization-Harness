@@ -82,7 +82,7 @@ This same flywheel applies to any industrial system where downtime, power, and r
 
 ## Current Status
 
-Release 0.1 is being earned: see [ROADMAP.md](ROADMAP.md) for what each version must show in real use before it moves. The table below is written from the ledgers, not by hand.
+The backend is an operational fiction, not an engine with plugs ([note 035](notes/035-the-engine-is-an-operational-fiction.md)). Release 0.1 is being earned: see [ROADMAP.md](ROADMAP.md) for what each version must show in real use before it moves. The table below is written from the ledgers, not by hand.
 
 <!-- status:begin -->
 

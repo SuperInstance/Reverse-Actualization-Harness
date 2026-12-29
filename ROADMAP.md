@@ -1,47 +1,94 @@
 # Roadmap to 1.0
 
-*2026-12-29.* Each version moves only when something real has used it. The
-"True in use" column is the gate; until it is true, the version stays where it
-is, however much code exists. The state column follows note 007: **drawn**
-means described and not yet shown by a run.
+*2026-12-29, revised the same night after Casey's correction ([note 035](notes/035-the-engine-is-an-operational-fiction.md)).*
+Each version moves only when something real has used it. The "True in use"
+column is the gate; until it is true the version stays where it is, however
+much code exists. The state column follows note 007: **drawn** means described
+and not yet shown by a run.
 
-The idea in one line: **one engine whose inputs can be anything from a drawing
-to a live wire, and whose every claim says how real it is.** Gettysburg is the
-first skin, with every input simulated. Other skins (the Thor's room, the
-stage's agent productions, one day a boat) swap the inputs, never the engine.
+## The idea
+
+**The engine is an operational fiction.** Not a physics engine with plugs for
+sensors, but a production with laws: a setting, a cast of seats, rooms with
+gauges, a cadence that spends time, dice cut from the ledger, a director who
+opens and closes scenes, and a tape on which every beat lands as a receipt. The
+fiction plays itself; nobody writes the outcome. It is operational because its
+moves can run on real mechanisms, as the fleet table's did.
+
+Reality enters by **taking a seat or becoming a room**, never by a rewrite: a
+room's data source goes from `Sim` to `Mixed` to `Real` (holodeck-core), a
+device announces itself as a room and climbs its turbo-shell (bare-metal-plato),
+a scripted seat is handed to a model or a person (erised-sequencer), a proven
+strategy is compiled into a script that runs inside its deadband until surprise
+wakes the keeper (erised-exocortex). Rewinds keep their scars. The last joint
+stays soft: some seat is always a person, on purpose.
+
+Gettysburg is the first skin: every seat scripted or a model, every room `Sim`.
+The fleet table is the second, already played: the fleet as a party doing real
+work. The Thor's room, and one day a boat, are skins where rooms go `Real`.
+
+## What each harness idea is, in the repos' own terms
+
+| Harness idea | Its form in the repos | Already running in |
+|---|---|---|
+| Picture | the setting and cast sheets | erised presets; `stage` cast/ |
+| Movie | scenes on the tape; stable points you can scrub | `stage` tape and moments; sequencer `stateAt(k)` |
+| Bound game | seats and rooms bound to real mechanisms; dice from the ledger; a mechanical referee | erised-fleet-table; sequencer dice `sha256(prev_tip\|seq\|solid\|n)` |
+| Edge interface | a room whose data source is `Real`; a device as a room; a compiled script in its deadband | holodeck-core `DataSource`; bare-metal-plato ensign and turbo-shell; erised-exocortex |
+| Last mile | the work-product that comes out of the run | fleet table quest log; stage night runs |
+| Closed loop | scars that survive rewind; earned moments; nights compiled into scripts | erised, sequencer, stage `EARNED.jsonl` and `SCARS.jsonl`, exocortex |
+| The hand on the wheel | the human seat; the scar a breach leaves | sequencer's Stranger beat; exocortex breach receipts |
+| Label the picture (007) | provenance on every tape line; each room's data source | stage `fidelity`; holodeck `DataSource` |
+| Two verdicts, outside judge (009) | coherent tape against the world at the wire; a referee who did not write the fiction | stage referee report, round 2 |
+| "Well enough" (001, 005) | predictions registered before the night, scored after, never including the premise | sequencer and fleet table predictions; stage §8 |
+
+## Gettysburg's modules as parts of the fiction
+
+| Gettysburg module | Part of the fiction | Reusable piece |
+|---|---|---|
+| Fixed-step clock (item 14) | the cadence: beats on the tape, exact rewind | sequencer-style seq and stable points |
+| Two army clocks (item 15) | each seat's own sense of time | per-seat clocks |
+| Couriers, late and partial reports (Stage 3) | whispers scoped to a seat; what each seat may be shown (stage W1) | scoped comms (holodeck `say`/`tell`), the W1 checker |
+| Typed script and strip test (item 16) | the DM's beat script; the fiction plays itself | strip test as the premise ablation for any production |
+| Override log | scars | stage `SCARS.jsonl`, exocortex breach receipts |
+| Narrator, cold visitors, personas | seats, some of them people | stage cast and seat stability |
+| Ground and vantages | rooms with gauges | holodeck rooms; `Real` once surveyed ground stands in |
+
+## Versions
 
 | Version | Earned by this real use | True in use before it moves | State |
 |---|---|---|---|
-| 0.1 Same loop, labelled | Gettysburg Scene I.1 (Lee at Cashtown) playable end to end in the web build, on the reference clock and script | A person plays it through once; the Thor runs the same loop hash for hash as the cloud; the claim ledger comes from runs on the Thor, not typed | drawn |
-| 0.2 The honest tape | A played Gettysburg session recorded at the engine's seam, and one stage production captured at a gateway that holds the keys | Replay of a real session lands on identical checkpoints; the gateway diff shows the tape is what crossed the wire; a witness finds a planted clean stop | drawn |
-| 0.3 A second skin, recorded | The Thor's room (an ESP32-S3 with csi-snap and deadband-link) replayed through the same engine from a recorded day | No engine file changes to add the skin; swapping one stand-in for a recording lists exactly which answers changed; two independent clocks joined with offset and drift stated | drawn |
-| 0.4 Shadow | The room skin live on the Thor for a week, saying what it would do, wired to nothing | No missed deadlines; every disagreement with what a person did is explained or listed; every clean stop caught by the witness; "could not look" where a sensor failed, never a zero | drawn |
-| 0.5 An agent in service | A fleet agent using it daily: judging Thor quest results with two verdicts and the gap list, and an agent player driving Gettysburg through the same command API a person uses | A month of judgements, and a fresh-eyes audit of a random sample finds no accepted result the record can't back | drawn |
-| 0.6 The game earns a decision | One real setting chosen in simulation because the sim ranked the candidates the way reality later did | The ranking held on days the sim never saw; the winner's cost checked beside its place (010); a person named the objective (012); the sim was not told the answer | drawn |
-| 0.7 Last mile, compiled | A build page emitted from validated state: assets from sourced records with receipts, and a skin's parts, wiring and firmware settings | Someone who wasn't involved rebuilds the room skin from the page alone | drawn |
-| 0.8 Second implementation | The Rust crates and Python packages agree on locked vectors, and a newcomer builds a skin from the docs without the code (023) | Cross-language vectors identical; the newcomer's list of guesses is empty or fixed | drawn |
-| 0.9 Field data writes the tests | One hard real day becomes a regression the next version must pass | The test came from a recording, not from someone's idea of a hard case, and the fix passes it on the Thor | drawn |
-| 1.0 | Three skins (Gettysburg, the stage's productions, the room) on one engine version | No skin-specific code in the engine for four weeks; every claim in the README generated from the ledger; 0.1 to 0.9 still pass on a re-run | drawn |
+| 0.1 The scene plays itself | Gettysburg Scene I.1 (Lee at Cashtown) run as a production: seats, rooms, cadence and scripted beats on a hash-chained tape, played end to end by a person in the web build | A person plays it through once; the tape replays byte for byte on the cloud and the Thor; stripping the outcomes changes nothing; every seat's and room's source is labelled on the tape | drawn |
+| 0.2 The honest tape | One live production, a Gettysburg session with a model in the Narrator's seat and a game night, captured at a gateway that holds the keys | The gateway diff shows the tape is what crossed the wire; W1 holds on the gateway tape; a branch re-asks the model and is recorded as a new sample, not a replay | drawn |
+| 0.3 A room goes real | The Thor's room as a room with gauges whose source is `Real` (its own sensors, then the ESP32-S3 with csi-snap and deadband-link announced as a room), inside a production where seats tend it | No change to the fiction's laws to add the room; when a gauge cannot be read the room says so; the tape and an outside witness agree on what was missed | drawn |
+| 0.4 The deadband holds | A strategy proven across nights compiled into a script that tends the real room for a week, wired to nothing that moves | The script runs inside its deadband; every breach wakes a keeper, carries its cause and stays as a scar; the deadband was priced from history, not authored | drawn |
+| 0.5 The fleet table in service | The cloud and Thor quest loop run as a production: Thor agents as seats, quests as scenes, the cloud judge as referee, results as receipts | A month of nights; every accepted result has its evidence on the tape; scars from failed quests are read by the next night; a fresh reader finds nothing accepted that the tape cannot back | drawn |
+| 0.6 A prediction earns its keep | One real decision taken because a pre-registered prediction from a night held | Predictions declared before the night with their probabilities, scored against a ledger-only forecaster, and the premise was not the prediction | drawn |
+| 0.7 Work-product out | A night whose output is a build page another person uses: Gettysburg assets from sourced records, or the room skin's parts and wiring | Someone who was not at the table builds from the page alone | drawn |
+| 0.8 A stranger stages a skin | A newcomer authors a new skin from SCHEMA and the docs alone, without the code | Every guess they had to make is fixed in the docs; the Rust and Python pieces agree on the locked vectors | drawn |
+| 0.9 Scars write the tests | A scar from a real night becomes a pin the next version must pass | The pin came from a recording, not from someone's idea of a hard case | drawn |
+| 1.0 | Three skins under one set of laws: Gettysburg, the fleet table, the room | Four weeks with no skin-specific code in the laws; every claim in the README generated from the ledger; 0.1 to 0.9 still pass on a re-run | drawn |
 
 ## Out of 1.0
 
-- **Moving anything physical.** Shadow only. A supervised trial with a hand on the disconnect comes after 1.0.
-- **The marine autopilot itself.** It needs the boat. It is the first skin after 1.0, and note 003's plan stands for it.
-- **Training policies on the edge during downtime.**
-- **Free-form generated schematics and parts lists** (note 002's objection 4). The last mile uses a fixed part library and templates.
-- **Forecast claims from game-night rehearsal, and credit or loan economics** for agents.
-- **Sound, video and orders on a wire, and merges across many machines** beyond what deadband-sync already does (note 016's open gaps).
+- **Anything that moves in the world.** Real rooms are read, and scripts tend them, but no seat drives an actuator. A hand on the disconnect comes after 1.0.
+- **The boat.** It is the first skin after 1.0; plato-ship's rooms (dock, ship, hold, bridge) are where it would start.
+- **Forecasting claims from a night's branch tree, and season-loan economics.** The stage's referee found both dead as claimed.
+- **Training models on the tape.** Nights are compiled into scripts, not weights.
+- **Free-form generated schematics.** The last mile uses a fixed part library.
 
 ## The building blocks
 
-The harness takes its record, clock, verdict and error types from the shared
-core the Rust crates and Python packages are being built on, and adds two
-things: the state of a claim, and the gap. Existing blocks it leans on:
-`adoption-gate` and `decision-battery` (gates and judges), `constraint-governor`
-(spend and refusal accounting), `deadband-sync` (a wire between two machines),
-`e-process` and `seqe-guard` (did a change really help), `determinism-cert` (the
-same bits on two machines), `device-fit-cert` (real at a size), `staleness-cone`
-(a derived answer goes stale when its inputs change).
+The laws take their record, clock, verdict and error types from the shared core
+the Rust crates and Python packages are being built on, and add the seat, the
+room's data source, the scar and the gap. Existing pieces: `stage` (tape and
+moments), erised-sequencer (ledger dice, stable points), holodeck-core (rooms,
+gauges, scoped comms), bare-metal-plato (a device as a room), erised-exocortex
+(compiled scripts and deadbands), `deadband-sync` (a wire between machines),
+`constraint-governor` (spend and refusals), `adoption-gate` and
+`decision-battery` (judges), `e-process` and `seqe-guard` (did a change help),
+`determinism-cert` (the same bytes on two machines), `staleness-cone` (what a
+change makes stale).
 
 ## 0.1 in progress
 
@@ -49,7 +96,8 @@ same bits on two machines), `device-fit-cert` (real at a size), `staleness-cone`
 |---|---|---|
 | Claim ledger with derived gap list | `harness/ledger.py` | runs; first ledger in `ledger/2026-12-29-cloud/` |
 | README status written from ledgers | `harness/status.py` | runs; held by a test |
-| Same loop, cloud against the Thor | `skins/gettysburg/same_loop.py`; fleet quest 200 | cloud side done; Thor side queued |
+| Same beats, cloud against the Thor | `skins/gettysburg/same_loop.py`; fleet quest 200 | cloud side done; Thor side queued |
 | Ledger from runs on the Thor | fleet quest 210 | queued |
-| Tape, witness and join on the Thor's own sensors | `harness/record.py`, `witness.py`, `join.py`; fleet quest 220 | tested on stand-in files; Thor run queued |
-| Scene I.1 playable end to end in the web build | the Gettysburg UI work | being built |
+| A room that can say it could not look, with an outside witness | `harness/record.py`, `witness.py`, `join.py`; fleet quest 220 | tested on stand-in files; Thor run queued |
+| Scene I.1 as a production on a hash-chained tape | next | drawn |
+| Scene I.1 playable in the web build | the Gettysburg UI work | being built |
