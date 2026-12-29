@@ -1,0 +1,546 @@
+{
+ "counts": {
+  "drawn": 6,
+  "real": 0,
+  "shadowed": 0,
+  "simulated": 26
+ },
+ "generated": "2026-12-29T08:40:15Z",
+ "locks_failed": {},
+ "machine": {
+  "machine": "x86_64",
+  "node": "cloud",
+  "python": "3.13.18"
+ },
+ "ran_tests": true,
+ "rows": [
+  {
+   "backed_by": "`test_renderer_guard.py`",
+   "claim": "The guard refuses llvmpipe, lavapipe, SwiftShader, the OpenGL compatibility path, unknown vendors and logs with no renderer line",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.3,
+     "summary": "10 passed in 0.02s",
+     "test": "tests/acceptance/test_renderer_guard.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_renderer_guard.py`",
+   "claim": "A frame whose bytes or renderer don't match its stamp is refused",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.3,
+     "summary": "10 passed in 0.02s",
+     "test": "tests/acceptance/test_renderer_guard.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_seat_stability.py`",
+   "claim": "A retried 500 still breaks the run; a reboot, a missing persona or a missing end record breaks it too",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 1.28,
+     "summary": "11 passed in 1.07s",
+     "test": "tests/acceptance/test_seat_stability.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_vantage.py`",
+   "claim": "The vantage table equals the exact line-of-sight function on every sampled cell, and the numpy and pure-Python builds give the same hash",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 1.12,
+     "summary": "21 passed in 0.90s",
+     "test": "tests/acceptance/test_vantage.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_vantage.py`",
+   "claim": "The picker chooses the nearest seeing vantage, ties to the lower id, moves nothing on an unseen or outside click",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 1.12,
+     "summary": "21 passed in 0.90s",
+     "test": "tests/acceptance/test_vantage.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_vantage.py` (node)",
+   "claim": "The JavaScript port matches the Python reference on every cell of the test ground",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 1.12,
+     "summary": "21 passed in 0.90s",
+     "test": "tests/acceptance/test_vantage.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_vantage.py`",
+   "claim": "Check A fails when another vantage beats the crest on its own hill; check B fails on an unseen beat",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 1.12,
+     "summary": "21 passed in 0.90s",
+     "test": "tests/acceptance/test_vantage.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_run05_judge.py`",
+   "claim": "Run 05's judge applies every clause, needs exactly 3 runs on fresh seeds, refuses hints and software frames, and reports a crashed persona as NOT MEASURED",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.23,
+     "summary": "15 passed in 0.02s",
+     "test": "tests/acceptance/test_run05_judge.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_ground_check.py`",
+   "claim": "The ground check passes a faithful block mean, and fails a tuned summit cell, the old point-sampled grid, a relative error over 10 ft and a wrong stated height",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.71,
+     "summary": "10 passed in 0.50s",
+     "test": "tests/acceptance/test_ground_check.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_framerate.py`",
+   "claim": "The frame-rate analysis refuses the wrong figure count, a software renderer, vsync, a cap or a short capture",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.24,
+     "summary": "11 passed in 0.04s",
+     "test": "tests/acceptance/test_framerate.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_blender_job1.py`, with the gate's fake Blender",
+   "claim": "The Job 1 runner reads selftests, receipts and invariant hashes correctly",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "implemented and tested on a stand-in, not on Blender 4.0.2",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 3.07,
+     "summary": "2 passed in 2.86s",
+     "test": "tests/test_blender_job1.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "Job 4 on the Thor",
+   "claim": "The GDScript port matches",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  },
+  {
+   "backed_by": "Jobs 2 to 7 on the Thor",
+   "claim": "Anything about the real ground, the real vantages, the renderer or the frame rate",
+   "note": "",
+   "packet": "delta-1-6",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  },
+  {
+   "backed_by": "`test_d5_harness.py`",
+   "claim": "D5's judge applies every clause of the amended line, exactly, and refuses a wrong exchange set, the old prompt, a builder or unblind marker, a broken seal and marks not in their answer",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.25,
+     "summary": "22 passed in 0.04s",
+     "test": "tests/acceptance/test_d5_harness.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d5_harness.py`",
+   "claim": "A declared-list receipt (a slant not in its answer) and a 2-token slant fail",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.25,
+     "summary": "22 passed in 0.04s",
+     "test": "tests/acceptance/test_d5_harness.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d4_audit.py`",
+   "claim": "D4's judge seals classes before grades, applies the pass line, says RECRUIT MORE under 15, and refuses every listed cheap pass",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.32,
+     "summary": "41 passed in 0.11s",
+     "test": "tests/acceptance/test_d4_audit.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d4_audit.py`",
+   "claim": "D4's latency table reports warm median, p90 and max with cold beside, and the latency-adjusted score beside the content score",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.32,
+     "summary": "41 passed in 0.11s",
+     "test": "tests/acceptance/test_d4_audit.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d4_audit.py`",
+   "claim": "The preflight refuses visible presets, a missing, slow or late acknowledgement, and a software renderer",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.32,
+     "summary": "41 passed in 0.11s",
+     "test": "tests/acceptance/test_d4_audit.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d8_card.py`",
+   "claim": "The card is made from the ground report, states the native height, carries one attributed disagreement and its range, and takes no side",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.33,
+     "summary": "19 passed in 0.12s",
+     "test": "tests/acceptance/test_d8_card.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_d8_card.py`",
+   "claim": "Ground clause 5's scan misreads a product name with \"1 m\" and attributed readings as stated heights",
+   "note": "passes on synthetic inputs only",
+   "packet": "delta-7-10",
+   "readme_class": "shown on synthetic ground; for the referee",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.33,
+     "summary": "19 passed in 0.12s",
+     "test": "tests/acceptance/test_d8_card.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "Jobs 1 to 4 on the Thor",
+   "claim": "The tightened prompt, the acknowledgement, hidden presets, the card in the visit",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  },
+  {
+   "backed_by": "The people's sheets",
+   "claim": "Any D5 or D4 verdict",
+   "note": "",
+   "packet": "delta-7-10",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  },
+  {
+   "backed_by": "`test_clock.py`",
+   "claim": "Identical checkpoints at 30 and 144 fps, under jitter and a hitch, and at two playback rates; a frame-driven world drifts",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.27,
+     "summary": "15 passed in 0.06s",
+     "test": "tests/acceptance/test_clock.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_clock.py`",
+   "claim": "1,000 yd at quick time in 702 s (11.70 min); double-quick capped at 15 min",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.27,
+     "summary": "15 passed in 0.06s",
+     "test": "tests/acceptance/test_clock.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_clock.py`",
+   "claim": "Rewind lands on identical state; no tick is dropped",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.27,
+     "summary": "15 passed in 0.06s",
+     "test": "tests/acceptance/test_clock.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_armyclock.py`",
+   "claim": "Vincent before Hood holds in every sample at every toggle; released, the share with Hood first is reported",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.43,
+     "summary": "13 passed in 0.22s",
+     "test": "tests/acceptance/test_armyclock.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_armyclock.py`",
+   "claim": "Points, unsourced anchors and contradictory windows are refused",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.43,
+     "summary": "13 passed in 0.22s",
+     "test": "tests/acceptance/test_armyclock.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_script.py`",
+   "claim": "The format refuses every case in item 16's line and checks R1 to R6, R9 and R10",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.71,
+     "summary": "42 passed in 0.50s",
+     "test": "tests/acceptance/test_script.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_script.py`",
+   "claim": "Strip the OUTCOMEs and Scene I.1 runs bit-identical; a puppet engine fails",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested on the reference world",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.71,
+     "summary": "42 passed in 0.50s",
+     "test": "tests/acceptance/test_script.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "`test_script.py`",
+   "claim": "The override log is referee-only, complete and counted",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "implemented and tested",
+   "runs": [
+    {
+     "exit": 0,
+     "found": true,
+     "seconds": 0.71,
+     "summary": "42 passed in 0.50s",
+     "test": "tests/acceptance/test_script.py"
+    }
+   ],
+   "size": "reference world, stand-in inputs",
+   "state": "simulated"
+  },
+  {
+   "backed_by": "Jobs 1 to 3 on the Thor",
+   "claim": "The same on the Godot build",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  },
+  {
+   "backed_by": "Items 9 to 11 (archive)",
+   "claim": "Any real anchor or ordering",
+   "note": "",
+   "packet": "stage5-14-16",
+   "readme_class": "not claimed yet",
+   "runs": [],
+   "size": null,
+   "state": "drawn"
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+"""Tests for the 0.1 tools. Standard library only: python3 -m unittest discover -s tests -v"""
+import json, os, subprocess, sys, tempfile, textwrap, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = sys.executable
+
+
+def run(*args, cwd=None, env=None):
+    e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **(env or {}))
+    return subprocess.run([PY, *map(str, args)], cwd=cwd or ROOT, capture_output=True, text=True, env=e)
+
+
+def packet(root: Path, name: str, failing: bool):
+    p = root / name
+    (p / "tests").mkdir(parents=True)
+    (p / "README.md").write_text(textwrap.dedent("""\
+        # packet
+
+        ## Claim table
+
+        | Claim | Backed by | Class |
+        |-------|-----------|-------|
+        | Adds two numbers | `test_add.py` | implemented and tested |
+        | Divides | `test_div.py` | implemented and tested |
+        | Works on the real device | the device | not claimed yet |
+
+        ## Run
+        """))
+    (p / "tests" / "test_add.py").write_text("def test_add():\n    assert 1 + 1 == 2\n")
+    (p / "tests" / "test_div.py").write_text(f"def test_div():\n    assert {'1 / 1 == 2' if failing else '2 / 1 == 2'}\n")
+    return p
+
+
+class Ledger(unittest.TestCase):
+    def test_states_come_from_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            packet(d / "src", "pkt", failing=True)
+            r = run("-m", "harness.ledger", d / "src", "--out-dir", d / "out", "--run")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            led = json.loads((d / "out" / "ledger.json").read_text())
+            states = {row["claim"]: row["state"] for row in led["rows"]}
+            self.assertEqual(states["Adds two numbers"], "simulated")
+            self.assertEqual(states["Divides"], "drawn")  # README says tested; the run says no
+            self.assertEqual(states["Works on the real device"], "drawn")
+            gaps = (d / "out" / "GAPS.md").read_text()
+            self.assertIn("Divides (README says tested; no passing run here)", gaps)
+            self.assertIn("Works on the real device", gaps)
+
+    def test_without_run_nothing_is_raised(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            packet(d / "src", "pkt", failing=False)
+            run("-m", "harness.ledger", d / "src", "--out-dir", d / "out")
+            led = json.loads((d / "out" / "ledger.json").read_text())
+            self.assertEqual(led["counts"]["simulated"], 0)
+            r = run("-m", "harness.check_ledger", d / "out" / "ledger.json", cwd=d / "out",
+                    env={"PYTHONPATH": str(ROOT)})
+            self.assertNotEqual(r.returncode, 0)
+
+    def test_a_broken_lock_runs_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            p = packet(d / "src", "pkt", failing=False)
+            (p / "ACCEPTANCE.sha256").write_text("0" * 64 + "  tests/test_add.py\n")
+            r = run("-m", "harness.ledger", d / "src", "--out-dir", d / "out", "--run")
+            self.assertEqual(r.returncode, 1)
+            led = json.loads((d / "out" / "ledger.json").read_text())
+            self.assertEqual(led["counts"]["simulated"], 0)
+            self.assertTrue(led["locks_failed"])
+
+
+def tape(path: Path, n: int, step_ns=1_000_000_000, start=10**12, zone=lambda i: {"degC": 40.0, "status": "ok"}):
+    rows = [{"header": 1, "kind": "thermal", "zones": [{"id": "z0", "name": "cpu"}]}]
+    for i in range(1, n + 1):
+        m = start + (i - 1) * step_ns
+        rows.append({"seq": i, "mono_ns": m, "real_ns": m + 5, "zones": {"z0": zone(i)}})
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+
+
+def witness(path: Path, n: int, every_s=2, start=10**12):
+    rows = [{"header": 1, "kind": "witness", "every_s": every_s}]
+    for i in range(1, n + 1):
+        m = start + (i - 1) * every_s * 1_000_000_000
+        rows.append({"beat": i, "mono_ns": m, "real_ns": m + 5})
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+
+
+class Join(unittest.TestCase):
+    def join(self, d, *extra):
+        return run("-m", "harness.join", d / "t.jsonl", d / "w.jsonl", "--out-dir", d, "--same-host", *extra)
+
+    def test_finds_the_planted_tail(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); tape(d / "t.jsonl", 60); witness(d / "w.jsonl", 46)  # tape 59 s, witness 90 s
+            r = self.join(d, "--planted-tail", "31")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            res = json.loads((d / "join.json").read_text())
+            self.assertAlmostEqual(res["tail_missing_s"], 31.0, delta=0.01)
+            self.assertTrue(any(g.startswith("tail:") for g in res["gaps"]))
+
+    def test_misses_a_wrong_tail(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); tape(d / "t.jsonl", 60); witness(d / "w.jsonl", 46)
+            self.assertEqual(self.join(d, "--planted-tail", "5").returncode, 1)
+
+    def test_nan_written_as_a_reading_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            tape(d / "t.jsonl", 10, zone=lambda i: {"degC": float("nan"), "status": "ok"} if i == 4 else {"degC": 40.0, "status": "ok"})
+            witness(d / "w.jsonl", 5)
+            self.assertEqual(self.join(d).returncode, 1)
+
+    def test_could_not_read_needs_null_and_a_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            tape(d / "t.jsonl", 10, zone=lambda i: {"degC": None, "status": "could_not_read", "reason": "EIO"})
+            witness(d / "w.jsonl", 5)
+            self.assertEqual(self.join(d).returncode, 0)
+            tape(d / "t.jsonl", 10, zone=lambda i: {"degC": 0, "status": "could_not_read"})
+            self.assertEqual(self.join(d).returncode, 1)
+
+    def test_a_hole_in_seq_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); tape(d / "t.jsonl", 10); witness(d / "w.jsonl", 5)
+            lines = (d / "t.jsonl").read_text().splitlines()
+            (d / "t.jsonl").write_text("\n".join(lines[:4] + lines[5:]) + "\n")
+            self.assertEqual(self.join(d).returncode, 1)
+
+
+class RecorderOnRealFiles(unittest.TestCase):
+    def test_unreadable_and_nan_zones_are_marked_not_zeroed(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for i, (name, temp) in enumerate([("cpu", "45500"), ("gpu", "nan"), ("soc", None)]):
+                z = d / "fs" / f"thermal_zone{i}"; z.mkdir(parents=True)
+                (z / "type").write_text(name + "\n")
+                if temp is not None:
+                    (z / "temp").write_text(temp + "\n")
+            r = run("-m", "harness.record", "--out", d / "t.jsonl", "--seconds", "2.5", "--hz", "2", "--sysfs", d / "fs")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            rows = [json.loads(l) for l in (d / "t.jsonl").read_text().splitlines()[1:]]
+            self.assertGreaterEqual(len(rows), 4)
+            z = rows[0]["zones"]
+            self.assertEqual(z["thermal_zone0"], {"degC": 45.5, "status": "ok"})
+            for k in ("thermal_zone1", "thermal_zone2"):
+                self.assertIsNone(z[k]["degC"]); self.assertEqual(z[k]["status"], "could_not_read")
+
+
+class Status(unittest.TestCase):
+    def test_readme_matches_its_ledgers(self):
+        ledgers = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "ledger").glob("*/ledger.json"))
+        r = run("-m", "harness.status", "README.md", *ledgers, "--check")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
+class SameLoop(unittest.TestCase):
+    def test_check_refuses_a_changed_hash(self):
+        exp = ROOT / "skins" / "gettysburg" / "expected-cloud-2026-12-29.json"
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            r = run(ROOT / "skins/gettysburg/same_loop.py", "check", exp, exp)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            doc = json.loads(exp.read_text())
+            k = sorted(doc["logs"]["full@144"]["hashes"], key=int)[100]
+            doc["logs"]["full@144"]["hashes"][k] = "0" * 64
+            (d / "bad.json").write_text(json.dumps(doc))
+            self.assertEqual(run(ROOT / "skins/gettysburg/same_loop.py", "check", exp, d / "bad.json").returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
