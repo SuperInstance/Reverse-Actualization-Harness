@@ -136,7 +136,9 @@ def check_npc_line(world: dict, l: dict, by_seq: dict) -> list:
     if npc is None:
         return [f"RUNG line {i}: npc line by {n!r}, who is not an NPC here"]
     rung, faults = npc.get("rung"), []
-    if l.get("act") not in npc.get("may", []):
+    if l.get("act") == "escalate":
+        faults += check_escalation(world, l, by_seq, npc)
+    elif l.get("act") not in npc.get("may", []):
         faults.append(f"RUNG line {i}: {n} may not {l.get('act')!r}")
     if rung == "officer":
         faults.append(f"RUNG line {i}: {n} holds the officer rung, which no NPC may hold in 0.1")
@@ -151,6 +153,29 @@ def check_npc_line(world: dict, l: dict, by_seq: dict) -> list:
         elif not (a.get("to") == n or (rung == "shopkeeper" and a.get("by") in npc.get("clients", []))):
             faults.append(f"RUNG line {i}: {n} answers a line not addressed to it" +
                           ("" if rung == "fixture" else " nor said by a known client"))
+    return faults
+
+
+def check_escalation(world: dict, l: dict, by_seq: dict, npc: dict) -> list:
+    """Any NPC may hand a question it cannot resolve up the ladder (note 038).
+
+    The hand-up is a line in the same room: it answers the question it could not
+    resolve and is addressed to a higher rung, or to a seat (a person or a model,
+    above every NPC). Who resolved a question is then always on the tape."""
+    i, n, faults = l["seq"], l.get("by"), []
+    q = by_seq.get(l.get("answers"))
+    if q is None or l.get("answers", i) >= i:
+        faults.append(f"RUNG line {i}: {n} escalates without naming the earlier line it could not resolve")
+    elif q["room"] != l["room"]:
+        faults.append(f"RUNG line {i}: {n} escalates a line said in another room")
+    up = l.get("to")
+    if up in world.get("seats", {}):
+        return faults
+    other = world.get("npcs", {}).get(up)
+    if other is None:
+        faults.append(f"RUNG line {i}: {n} escalates to {up!r}, who is neither a seat nor an NPC here")
+    elif AUTONOMY.index(other.get("rung")) <= AUTONOMY.index(npc.get("rung")):
+        faults.append(f"RUNG line {i}: {n} ({npc.get('rung')}) escalates to {up} ({other.get('rung')}), which is not higher")
     return faults
 
 

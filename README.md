@@ -121,6 +121,7 @@ Standard library Python. `python3 -m unittest discover -s tests -v` runs their t
 | `skins/gettysburg/session/session.py tape\|verify` | A played web session on a production tape, replayed state for state |
 | `skins/gettysburg/scene_i1.py build\|verify` | Scene I.1 as a production: rooms, equipment with manuals, NPCs on the ladder, and a hash-chained tape whose views keep talk in its room |
 | `python3 -m harness.tutor <production> --seat S [--json]` | The tutor's walk, as text or as data for a UI: every room a seat can reach, its equipment and manuals, its NPCs and their rung, and the talk kept there that the seat may see |
+| `python3 -m harness.distill <production> [--min N] [--json]` | Every question an NPC handed up the ladder, who answered and how; the ones answered the same way every time are candidates for the lower rung's script, labelled by their room's source (note 038) |
 
 ---
 

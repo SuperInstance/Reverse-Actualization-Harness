@@ -339,6 +339,52 @@ class SceneI1(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
+class Escalation(ProductionBase):
+    """Note 038: any NPC may hand a question up the ladder, in its room, to a higher rung or a seat."""
+
+    faults = Rungs.faults
+
+    def ask(self, up="watch", q_to="bell"):
+        return [("a/hall", "note", {"by": "ann", "to": q_to, "text": "is the door locked?"}),
+                ("a/hall", "npc", {"by": "bell", "act": "escalate", "answers": 1, "to": up, "text": "not mine to say"})]
+
+    def test_a_fixture_hands_up_to_a_higher_rung_or_a_seat(self):
+        self.assertEqual(self.faults(*self.ask("watch")), [])
+        self.assertEqual(self.faults(*self.ask("ann")), [])
+
+    def test_escalating_sideways_or_down_is_refused(self):
+        self.world["npcs"]["bell2"] = {"room": "a/hall", "rung": "fixture", "role": "rings", "may": ["ring"]}
+        f = self.faults(*self.ask("bell2"))
+        self.assertTrue(any("not higher" in x for x in f))
+
+    def test_an_escalation_names_the_question_in_its_room(self):
+        f = self.faults(("a/hall", "npc", {"by": "watch", "act": "escalate", "to": "ann", "text": "help"}))
+        self.assertTrue(any("without naming" in x for x in f))
+        f = self.faults(("a/shop", "note", {"by": "ann", "text": "price?"}),
+                        ("a/hall", "npc", {"by": "watch", "act": "escalate", "answers": 1, "to": "ann", "text": "?"}))
+        self.assertTrue(any("another room" in x for x in f))
+
+    def distill(self, answers):
+        from harness import distill
+        t = self.P.Tape("t")
+        for a in answers:
+            q = t.say("a/hall", "note", by="ann", to="bell", text="Is the door locked?")
+            e = t.say("a/hall", "npc", by="bell", act="escalate", answers=q["seq"], to="watch", text="not mine")
+            if a is not None:
+                t.say("a/hall", "npc", by="watch", act="chat", answers=e["seq"], text=a)
+        self.assertEqual(self.P.verify(self.world, t.lines, "t"), [])
+        return distill.candidates(self.world, t.lines, min_count=3)["rows"]
+
+    def test_the_same_answer_three_times_is_a_candidate_labelled_by_its_room(self):
+        rows = self.distill(["yes, since dusk"] * 3)
+        self.assertEqual([(r["verdict"], r["times"], r["provenance"]) for r in rows], [("candidate", 3, "SIMULATED")])
+
+    def test_different_answers_or_an_open_one_keep_it_escalating(self):
+        self.assertEqual(self.distill(["yes", "no", "yes"])[0]["verdict"], "keep")
+        self.assertEqual(self.distill(["yes", "yes", None])[0]["verdict"], "keep")
+        self.assertEqual(self.distill(["yes", "yes"])[0]["verdict"], "keep")
+
+
 class Tutor(ProductionBase):
     def test_the_walk_covers_every_reachable_room_and_keeps_whispers_to_their_seat(self):
         from harness.tutor import walk
