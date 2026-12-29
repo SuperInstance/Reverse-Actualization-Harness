@@ -106,6 +106,9 @@ change makes stale).
 | Same beats, cloud against the Thor | `skins/gettysburg/same_loop.py`; fleet quest 200 | cloud side done; Thor side queued |
 | Ledger from runs on the Thor | fleet quest 210 | queued |
 | A room that can say it could not look, with an outside witness | `harness/record.py`, `witness.py`, `join.py`; fleet quest 220 | tested on stand-in files; Thor run queued |
-| Scene I.1 as a production: four rooms, two pieces of equipment, four NPCs, 49 chained lines | `skins/gettysburg/scene_i1.py`, `harness/production.py`; fleet quest 230 | runs and verifies in the cloud (chain, rooms, W1, byte replay, strip); Thor run queued |
-| The tutor's walk, for any greenhorn agent or person | `harness/tutor.py`; Scene I.1's walk in `TUTOR-WALK.md` | runs; scripted tutor, the rung's floor |
+| Scene I.1 as a production: four rooms, two pieces of equipment, four NPCs, 52 chained lines | `skins/gettysburg/scene_i1.py`, `harness/production.py`; fleet quest 230 | runs and verifies in the cloud (chain, rooms, W1, byte replay, strip); Thor run queued |
+| The tutor's walk, for any greenhorn agent or person, as text and as data a UI embeds | `harness/tutor.py`; `TUTOR-WALK.md` and `TUTOR-WALK.json` | runs; scripted tutor, the rung's floor |
+| A seat's memory of the rooms it leaves | `harness/production.py` (MEMORY) | runs; Lee carries the headquarters' talk to the ridge |
+| NPCs that speak within their rung | `harness/production.py` (RUNG); the Narrator guides, the staff officer answers | runs; deterministic words on the tape |
+| A local model's voice for the NPC lines, as a layer beside the tape | `voices/voice.py`, `voices/voice_check.py`; fleet quest 240 | check runs; Thor run queued |
 | Scene I.1 playable in the web build | the Gettysburg UI work | being built |

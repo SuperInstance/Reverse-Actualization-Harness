@@ -1,0 +1,216 @@
+{
+ "production": "2026-12-29-gettysburg-scene-i1",
+ "start": "cs/hq/cashtown",
+ "seat": {
+  "id": "lee",
+  "held_by": "script",
+  "room": "cs/hq/cashtown"
+ },
+ "stops": [
+  {
+   "address": "cs/hq/cashtown",
+   "name": "Army of Northern Virginia headquarters, Cashtown",
+   "source": "Sim",
+   "exits": [
+    {
+     "direction": "east",
+     "to": "cs/road/chambersburg-pike"
+    }
+   ],
+   "equipment": [
+    {
+     "id": "lee_map",
+     "name": "Lee's map",
+     "source": "Sim",
+     "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."
+    },
+    {
+     "id": "lee_tray",
+     "name": "Lee's tray",
+     "source": "Sim",
+     "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."
+    }
+   ],
+   "npcs": [
+    {
+     "id": "courier_1",
+     "rung": "fixture",
+     "rung_means": "speaks only when someone uses it or speaks to it; no memory",
+     "role": "Carries one message when handed it, along the pike, at the courier system's pace.",
+     "may": [
+      "carry"
+     ]
+    },
+    {
+     "id": "courier_2",
+     "rung": "fixture",
+     "rung_means": "speaks only when someone uses it or speaks to it; no memory",
+     "role": "Carries one message when handed it.",
+     "may": [
+      "carry"
+     ]
+    },
+    {
+     "id": "narrator",
+     "rung": "tutor",
+     "rung_means": "walks a greenhorn, agent or person, through the rooms and their manuals until they can work alone",
+     "role": "Guides a visitor new to the game through the headquarters: what the map and the tray are for and how to read them. Answers with a source or says unknown (D4).",
+     "may": [
+      "guide",
+      "answer"
+     ]
+    },
+    {
+     "id": "staff_officer",
+     "rung": "shopkeeper",
+     "rung_means": "answers in its room and knows its regular clients; never leaves, never starts",
+     "role": "Holds the post when Lee rides out. Knows the couriers who come and go; forwards messages east along the pike and never acts (Stage 3 default [A]). A fiction device, no historical person.",
+     "may": [
+      "forward",
+      "answer"
+     ]
+    }
+   ],
+   "talk": [
+    {
+     "seq": 12,
+     "at": "Jul1 10:00:00",
+     "by": "narrator",
+     "kind": "npc",
+     "equipment": "lee_map",
+     "text": "This is Lee's map. Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."
+    },
+    {
+     "seq": 13,
+     "at": "Jul1 10:00:00",
+     "by": "narrator",
+     "kind": "npc",
+     "equipment": "lee_tray",
+     "text": "This is Lee's tray. Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."
+    },
+    {
+     "seq": 14,
+     "at": "Jul1 10:00:00",
+     "by": "lee",
+     "kind": "order",
+     "equipment": null,
+     "text": "Lee, 3 aides, 2 couriers, mounted, at the Cashtown post"
+    },
+    {
+     "seq": 15,
+     "at": "Jul1 10:00:00",
+     "by": "report",
+     "kind": "note",
+     "equipment": "lee_map",
+     "text": "Lee's map holds a scout's report: \"Union army north of the Potomac\", observed Jun 28"
+    },
+    {
+     "seq": 16,
+     "at": "Jul1 10:00:00",
+     "by": "report",
+     "kind": "note",
+     "equipment": "lee_map",
+     "text": "Lee's map holds Hill's report: \"Union horsemen at Gettysburg\", observed Jun 30, with the judgement \"militia or cavalry at most\""
+    },
+    {
+     "seq": 17,
+     "at": "Jul1 10:00:00",
+     "by": "lee",
+     "kind": "note",
+     "equipment": "lee_tray",
+     "text": "Lee to his corps commanders, standing: no general engagement. Condition: until the army is concentrated"
+    },
+    {
+     "seq": 28,
+     "at": "Jul1 12:30:00",
+     "by": "lee",
+     "kind": "note",
+     "equipment": "lee_tray",
+     "text": "Slot. Lee's choice: stay, ride east, or send an aide forward. Free play: the visitor fills it. Historical replay: \"Lee rides east\" at the sourced departure time"
+    },
+    {
+     "seq": 29,
+     "at": "Jul1 12:30:00",
+     "by": "lee",
+     "kind": "order",
+     "equipment": null,
+     "text": "(Replay) Lee and 2 aides east on the Chambersburg Pike; staff and 1 courier hold the post"
+    },
+    {
+     "seq": 30,
+     "at": "Jul1 12:30:00",
+     "by": "lee",
+     "kind": "note",
+     "equipment": "lee_tray",
+     "text": "(Replay) Lee to staff: forward messages east along the pike"
+    },
+    {
+     "seq": 31,
+     "at": "Jul1 12:30:00",
+     "by": "staff_officer",
+     "kind": "npc",
+     "equipment": null,
+     "text": "Understood, sir. Anything addressed to Cashtown goes east along the pike after you; the post holds."
+    }
+   ]
+  },
+  {
+   "address": "cs/road/chambersburg-pike",
+   "name": "The Chambersburg Pike, Cashtown to Gettysburg",
+   "source": "Sim",
+   "exits": [
+    {
+     "direction": "east",
+     "to": "cs/ridge/west-of-town"
+    },
+    {
+     "direction": "west",
+     "to": "cs/hq/cashtown"
+    }
+   ],
+   "equipment": [],
+   "npcs": [],
+   "talk": [
+    {
+     "seq": 32,
+     "at": "Jul1 12:30:00",
+     "by": "lee",
+     "kind": "enter",
+     "equipment": null,
+     "text": "Lee and two aides ride out onto the pike"
+    }
+   ]
+  },
+  {
+   "address": "cs/ridge/west-of-town",
+   "name": "The ridge west of the town",
+   "source": "Sim",
+   "exits": [
+    {
+     "direction": "west",
+     "to": "cs/road/chambersburg-pike"
+    }
+   ],
+   "equipment": [],
+   "npcs": [],
+   "talk": [
+    {
+     "seq": 39,
+     "at": "Jul1 13:51:53",
+     "by": "lee",
+     "kind": "enter",
+     "equipment": null,
+     "text": "lee_party arrives at 7000 yd"
+    },
+    {
+     "seq": 40,
+     "at": "Jul1 14:00:00",
+     "by": "lee",
+     "kind": "order",
+     "equipment": null,
+     "text": "(Replay) Lee at his sourced position on the ridge west of the town"
+    }
+   ]
+  }
+ ]
+}

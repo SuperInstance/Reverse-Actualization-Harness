@@ -27,6 +27,11 @@
    "rung": "tutor"
   },
   "staff_officer": {
+   "clients": [
+    "lee",
+    "courier_1",
+    "courier_2"
+   ],
    "may": [
     "forward",
     "answer"
@@ -42,10 +47,12 @@
    "equipment": {
     "lee_map": {
      "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map.",
+     "name": "Lee's map",
      "source": "Sim"
     },
     "lee_tray": {
      "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met.",
+     "name": "Lee's tray",
      "source": "Sim"
     }
    },

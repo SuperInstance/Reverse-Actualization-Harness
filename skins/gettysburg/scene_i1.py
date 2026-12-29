@@ -17,10 +17,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from harness.production import Tape, verify, canon, sha, visible_to  # noqa: E402
+from harness.production import Tape, verify, canon, sha, view_fields  # noqa: E402
 
 NAME = "2026-12-29-gettysburg-scene-i1"
 HQ, PIKE, RIDGE, DIRECTOR = "cs/hq/cashtown", "cs/road/chambersburg-pike", "cs/ridge/west-of-town", "stage/director"
+# Script lines spoken to someone in the room, by line number: the staff officer is
+# addressed by Stage 4's line 12 ("Lee to staff ..."). [A]: the addressee is read
+# from the line's words; the script format has no "to" field yet.
+ADDRESSED = {12: "staff_officer"}
+# What each NPC says, deterministic. The staff officer's voice is a fiction device
+# generated from Lee's paper (Stage 4's GLOSS 18); these words are placeholders [A]
+# that a model may re-voice (fleet quest 240) without changing what is said.
+STAFF_ACK = "Understood, sir. Anything addressed to Cashtown goes east along the pike after you; the post holds."
 MOMENT_EVERY = 1800  # ticks (seconds of battle time) between moments on the tape [A]
 
 WORLD = {
@@ -31,8 +39,8 @@ WORLD = {
         HQ: {"name": "Army of Northern Virginia headquarters, Cashtown", "source": "Sim",
              "exits": {"east": PIKE},
              "equipment": {
-                 "lee_map": {"source": "Sim", "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."},
-                 "lee_tray": {"source": "Sim", "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."}}},
+                 "lee_map": {"name": "Lee's map", "source": "Sim", "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."},
+                 "lee_tray": {"name": "Lee's tray", "source": "Sim", "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."}}},
         PIKE: {"name": "The Chambersburg Pike, Cashtown to Gettysburg", "source": "Sim",
                "exits": {"west": HQ, "east": RIDGE}, "equipment": {}},
         RIDGE: {"name": "The ridge west of the town", "source": "Sim",
@@ -42,7 +50,7 @@ WORLD = {
                    "equipment": {"script": {"source": "Sim", "manual": "The typed script (item 16): ORDER lines are inputs, OUTCOME lines are predictions the world never reads, GLOSS lines say what is not performed and when it returns."}}},
     },
     "npcs": {
-        "staff_officer": {"room": HQ, "rung": "shopkeeper", "role": "Holds the post when Lee rides out. Knows the couriers who come and go; forwards messages east along the pike and never acts (Stage 3 default [A]). A fiction device, no historical person.", "may": ["forward", "answer"]},
+        "staff_officer": {"room": HQ, "rung": "shopkeeper", "role": "Holds the post when Lee rides out. Knows the couriers who come and go; forwards messages east along the pike and never acts (Stage 3 default [A]). A fiction device, no historical person.", "may": ["forward", "answer"], "clients": ["lee", "courier_1", "courier_2"]},
         "courier_1": {"room": HQ, "rung": "fixture", "role": "Carries one message when handed it, along the pike, at the courier system's pace.", "may": ["carry"]},
         "courier_2": {"room": HQ, "rung": "fixture", "role": "Carries one message when handed it.", "may": ["carry"]},
         "narrator": {"room": HQ, "rung": "tutor", "role": "Guides a visitor new to the game through the headquarters: what the map and the tray are for and how to read them. Answers with a source or says unknown (D4).", "may": ["guide", "answer"]},
@@ -85,6 +93,10 @@ def build(stage5: Path, *, strip: bool = False):
     for t, inp in ins:
         by_tick.setdefault(t, []).append(inp)
     numbered = {i: ln for i, ln in enumerate(lines)}
+    # the tutor walks the newcomer in the seat through the headquarters, before the first beat
+    for eq in ("lee_map", "lee_tray"):
+        tape.say(HQ, "npc", by="narrator", act="guide", to="lee", equipment=eq, at=fic(0), tick=0,
+                 text=f"This is {WORLD['rooms'][HQ]['equipment'][eq]['name']}. " + WORLD["rooms"][HQ]["equipment"][eq]["manual"])
     clk = Clock(World(), checkpoint_every=60)
     for t, inp in ins:
         clk.schedule(t, inp)
@@ -96,31 +108,39 @@ def build(stage5: Path, *, strip: bool = False):
         for ev in st["events"][seen_events:]:
             if ev["event"] == "arrived":
                 seat_room = RIDGE
-                tape.say(RIDGE, "event", by="world", at=fic(ev["tick"]), tick=ev["tick"],
+                tape.say(RIDGE, "enter", seat="lee", at=fic(ev["tick"]), tick=ev["tick"],
                          text=f"{ev['unit']} arrives at {ev['pos_mm'] // 1000} yd")
             else:
                 tape.say(seat_room, "event", by="world", at=fic(ev["tick"]), tick=ev["tick"],
                          text=f"{ev['unit']} {ev['event']} at {ev['pos_mm'] // 1000} yd")
         seen_events = len(st["events"])
+        leaving = False
         for inp in by_tick.get(tick, []):
             ln = numbered[inp["seq"]]
-            if inp["verb"] == "say":
+            if inp["verb"] == "say" and ln["n"] in ADDRESSED:
+                said = tape.say(HQ, "note", equipment=inp["seat"], by="lee", to=ADDRESSED[ln["n"]],
+                                n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
+                tape.say(HQ, "npc", by=ADDRESSED[ln["n"]], act="answer", answers=said["seq"], to="lee",
+                         at=fic(tick), tick=tick, text=STAFF_ACK)
+            elif inp["verb"] == "say":
                 tape.say(HQ, "note", equipment=inp["seat"], visibility="seat:lee", by="lee" if inp["seat"] == "lee_tray" else "report",
                          n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
             elif inp["verb"] == "enter":
                 tape.say(HQ, "order", by="lee", n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
             elif inp["verb"] in ("move", "depart"):
                 tape.say(HQ, "order", by="lee", n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
-                seat_room = PIKE
-                tape.say(PIKE, "event", by="world", at=fic(tick), tick=tick, text="Lee's party is on the pike, riding east")
+                leaving = True
             elif inp["verb"] in ("halt", "hold"):
                 tape.say(seat_room, "order", by="lee", n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
+        if leaving:
+            seat_room = PIKE
+            tape.say(PIKE, "enter", seat="lee", at=fic(tick), tick=tick, text="Lee and two aides ride out onto the pike")
         if tick % MOMENT_EVERY == 0 or tick == until:
             tape.say(DIRECTOR, "moment", channel="director", by="clock", at=fic(tick), tick=tick,
                      world_sha256=clk.state_hash())
-            shown = [l["seq"] for l in tape.lines if l["kind"] != "view" and visible_to(l, "lee", seat_room)]
-            tape.say(seat_room, "view", channel="director", by="stage", seat="lee", seat_room=seat_room,
-                     at=fic(tick), tick=tick, shown=shown)
+            vf = view_fields(WORLD, tape.lines, "lee")
+            assert vf["seat_room"] == seat_room
+            tape.say(seat_room, "view", channel="director", by="stage", at=fic(tick), tick=tick, **vf)
     if not strip:
         ev = S.evaluate(header, lines, clk.world.state(), start=start)
         for e in ev:
@@ -148,8 +168,11 @@ def write(out: Path, world, tape):
           f"Tape: {len(tape.lines)} lines, tip `{tape.lines[-1]['hash'][:16]}`.", "",
           "| Line kind | Count |", "|---|---:|"] + [f"| {k} | {v} |" for k, v in sorted(kinds.items())] + \
          ["", "| Room | Lines kept there |", "|---|---:|"] + [f"| `{k}` | {v} |" for k, v in sorted(rooms.items())] + \
-         ["", "Not modelled yet: the seat's memory of rooms it has left, the courier system, the sound log, dice,",
-          "and any NPC speaking. The NPCs are placed and labelled; none of them acts in this run."]
+         ["", "Lee carries what he saw and read in a room when he leaves it; each view lists the room's talk (shown)",
+          "and the rest he remembers (carried). The Narrator (tutor) walks the seat through the map and tray at the",
+          "start; the staff officer (shopkeeper) answers Lee's order to the staff, and only that. The couriers",
+          "(fixtures) are not handed a message in this scene, so they stay silent.", "",
+          "Not modelled yet: the courier system, the sound log, dice, and any NPC voice beyond the placeholder words."]
     (out / "PRODUCTION.md").write_text("\n".join(md) + "\n")
 
 

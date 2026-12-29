@@ -25,6 +25,18 @@ Rules checked by verify():
               in at that moment, public or whispered to it; never director lines,
               never another seat's whispers (the stage's exclusion invariant)
   LABEL       every room, piece of equipment and seat says what it is fed by
+  MEMORY      a seat remembers what was said in a room while it was there, and
+              what it read there; a view lists the room's talk it may see
+              (shown) and everything else it remembers (carried), exactly
+  RUNG        an NPC speaks only as its rung allows: a fixture or shopkeeper
+              only in answer to someone in its own room (a shopkeeper also to
+              its known clients), a guard may start talk but only in its room,
+              a tutor may start talk anywhere it walks, and no NPC holds the
+              officer rung in 0.1; every act is one the NPC's `may` lists
+
+A seat changes room with a line of kind "enter" (seat, in the room it enters).
+An NPC speaks with a line of kind "npc" (by, act, and answers=seq when it
+answers someone).
 """
 from __future__ import annotations
 
@@ -33,7 +45,7 @@ import json
 
 AUTONOMY = ["fixture", "shopkeeper", "guard", "tutor", "officer"]
 AUTONOMY_MEANS = {
-    "fixture": "speaks only when its equipment is used; no memory",
+    "fixture": "speaks only when someone uses it or speaks to it; no memory",
     "shopkeeper": "answers in its room and knows its regular clients; never leaves, never starts",
     "guard": "keeps its room, notices who passes, and may start small talk; acts only inside its room",
     "tutor": "walks a greenhorn, agent or person, through the rooms and their manuals until they can work alone",
@@ -105,10 +117,37 @@ def check_world(world: dict) -> list:
     return faults
 
 
+def check_npc_line(world: dict, l: dict, by_seq: dict) -> list:
+    i, n = l["seq"], l.get("by")
+    npc = world.get("npcs", {}).get(n)
+    if npc is None:
+        return [f"RUNG line {i}: npc line by {n!r}, who is not an NPC here"]
+    rung, faults = npc.get("rung"), []
+    if l.get("act") not in npc.get("may", []):
+        faults.append(f"RUNG line {i}: {n} may not {l.get('act')!r}")
+    if rung == "officer":
+        faults.append(f"RUNG line {i}: {n} holds the officer rung, which no NPC may hold in 0.1")
+    if rung != "tutor" and l["room"] != npc.get("room"):
+        faults.append(f"RUNG line {i}: {n} is a {rung} and spoke outside its room")
+    if rung in ("fixture", "shopkeeper"):
+        a = by_seq.get(l.get("answers"))
+        if a is None or l.get("answers", i) >= i:
+            faults.append(f"RUNG line {i}: {n} is a {rung} and may not start talk")
+        elif a["room"] != npc.get("room"):
+            faults.append(f"RUNG line {i}: {n} answers a line said outside its room")
+        elif not (a.get("to") == n or (rung == "shopkeeper" and a.get("by") in npc.get("clients", []))):
+            faults.append(f"RUNG line {i}: {n} answers a line not addressed to it" +
+                          ("" if rung == "fixture" else " nor said by a known client"))
+    return faults
+
+
 def verify(world: dict, lines: list, name: str) -> list:
     """Every fault found, by name. An empty list is a pass."""
     faults = check_world(world)
     rooms = world.get("rooms", {})
+    seats = world.get("seats", {})
+    where = {s: v.get("room") for s, v in seats.items()}
+    memory = {s: set() for s in seats}
     prev = genesis(name)
     by_seq = {}
     for i, l in enumerate(lines, 1):
@@ -123,21 +162,77 @@ def verify(world: dict, lines: list, name: str) -> list:
         by_seq[i] = l
         if l.get("room") not in rooms:
             faults.append(f"ROOM line {i} is in unknown room {l.get('room')}")
-        elif l.get("equipment") and l["equipment"] not in rooms[l["room"]].get("equipment", {}):
+            continue
+        if l.get("equipment") and l["equipment"] not in rooms[l["room"]].get("equipment", {}):
             faults.append(f"ROOM line {i} names equipment {l['equipment']} that is not in {l['room']}")
-        if l.get("kind") == "view":
-            seat, room = l["seat"], l["seat_room"]
-            for s in l.get("shown", []):
+        kind = l.get("kind")
+        if kind == "enter":
+            if l.get("seat") not in seats:
+                faults.append(f"MEMORY line {i}: unknown seat {l.get('seat')!r} enters {l['room']}")
+            else:
+                where[l["seat"]] = l["room"]
+        if kind == "npc":
+            faults += check_npc_line(world, l, by_seq)
+        if kind == "view":
+            seat, room = l.get("seat"), l.get("seat_room")
+            if seat in where and room != where[seat]:
+                faults.append(f"MEMORY line {i}: view puts {seat} in {room}, but the tape has it in {where[seat]}")
+            for s in l.get("shown", []) + l.get("carried", []):
                 if s >= i or s not in by_seq:
-                    faults.append(f"W1 line {i}: view of {seat} shows a line from its future ({s})")
-                elif not visible_to(by_seq[s], seat, room):
+                    faults.append(f"W1 line {i}: view of {seat} names a line from its future ({s})")
+            for s in l.get("shown", []):
+                if s in by_seq and not visible_to(by_seq[s], seat, room):
                     faults.append(f"W1 line {i}: view of {seat} in {room} shows line {s}, which it may not see")
             expect = [s for s, x in by_seq.items() if s < i and x.get("kind") != "view" and visible_to(x, seat, room)]
             if sorted(l.get("shown", [])) != expect:
                 faults.append(f"W1 line {i}: view of {seat} leaves out lines it may see")
+            if seat in memory:
+                carried = sorted(memory[seat] - set(expect))
+                if sorted(l.get("carried", [])) != carried:
+                    faults.append(f"MEMORY line {i}: {seat} carries {sorted(l.get('carried', []))}, "
+                                  f"but remembers {carried}")
+                for s in l.get("carried", []):
+                    if s not in memory[seat]:
+                        faults.append(f"W1 line {i}: {seat} carries line {s}, which it never saw")
+                memory[seat] |= set(expect)
+        elif kind not in ("enter",):
+            for s, r in where.items():
+                if visible_to(l, s, r):
+                    memory[s].add(i)
     return faults
+
+
+def remembered(world: dict, lines: list, seat: str) -> list:
+    """What a seat remembers at the end of the tape: what it saw said, and what it read."""
+    where = world["seats"][seat]["room"]
+    mem = set()
+    for l in lines:
+        if l.get("kind") == "enter" and l.get("seat") == seat:
+            where = l["room"]
+        elif l.get("kind") == "view" and l.get("seat") == seat:
+            mem |= set(l.get("shown", []))
+        elif l.get("kind") != "view" and visible_to(l, seat, where):
+            mem.add(l["seq"])
+    return sorted(mem)
 
 
 def room_log(lines: list, room: str, equipment: str | None = None) -> list:
     """The conversation kept in a room, or next to one piece of equipment."""
     return [l for l in lines if l["room"] == room and (equipment is None or l.get("equipment") == equipment)]
+
+
+def seat_room(world: dict, lines: list, seat: str) -> str:
+    where = world["seats"][seat]["room"]
+    for l in lines:
+        if l.get("kind") == "enter" and l.get("seat") == seat:
+            where = l["room"]
+    return where
+
+
+def view_fields(world: dict, lines: list, seat: str) -> dict:
+    """The fields of a view line for a seat now: its room, the room's talk it may
+    see (shown) and what else it remembers (carried)."""
+    room = seat_room(world, lines, seat)
+    shown = [l["seq"] for l in lines if l.get("kind") != "view" and visible_to(l, seat, room)]
+    carried = sorted(set(remembered(world, lines, seat)) - set(shown))
+    return {"seat": seat, "seat_room": room, "shown": shown, "carried": carried}

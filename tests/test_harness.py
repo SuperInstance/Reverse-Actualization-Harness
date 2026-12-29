@@ -173,7 +173,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class Production(unittest.TestCase):
+class ProductionBase(unittest.TestCase):
     def setUp(self):
         sys.path.insert(0, str(ROOT))
         from harness import production as P
@@ -183,7 +183,10 @@ class Production(unittest.TestCase):
                                  "equipment": {"board": {"source": "Sim", "manual": "Read it."}}},
                       "a/shop": {"name": "Shop", "source": "Real", "exits": {"west": "a/hall"}, "equipment": {}},
                       "dir": {"name": "Director", "source": "Sim", "exits": {}, "equipment": {}}},
-            "npcs": {"keeper": {"room": "a/shop", "rung": "shopkeeper", "role": "sells", "may": ["answer"]},
+            "npcs": {"keeper": {"room": "a/shop", "rung": "shopkeeper", "role": "sells", "may": ["answer"], "clients": ["ann"]},
+                     "bell": {"room": "a/hall", "rung": "fixture", "role": "rings", "may": ["ring"]},
+                     "watch": {"room": "a/hall", "rung": "guard", "role": "keeps the hall", "may": ["chat"]},
+                     "boss": {"room": "a/hall", "rung": "officer", "role": "decides", "may": ["order"]},
                      "tutor": {"room": "a/hall", "rung": "tutor", "role": "guides", "may": ["guide"]}},
             "seats": {"ann": {"room": "a/hall", "held_by": "person"}},
         }
@@ -195,10 +198,12 @@ class Production(unittest.TestCase):
         t.say("a/hall", "note", visibility="seat:bob", text="a whisper for bob")
         t.say("a/shop", "note", text="said in the shop")
         t.say("a/hall", "note", visibility="seat:ann", text="a whisper for ann")
-        shown = [l["seq"] for l in t.lines if self.P.visible_to(l, "ann", "a/hall")]
-        t.say("a/hall", "view", channel="director", seat="ann", seat_room="a/hall", shown=shown)
+        t.say("a/hall", "view", channel="director", **self.P.view_fields(self.world, t.lines, "ann"))
         return t
 
+
+
+class Production(ProductionBase):
     def test_a_good_tape_passes_and_views_hold_only_what_the_seat_may_see(self):
         t = self.tape()
         self.assertEqual(self.P.verify(self.world, t.lines, "t"), [])
@@ -238,6 +243,73 @@ class Production(unittest.TestCase):
         self.assertEqual(len([f for f in faults if f.startswith("LABEL")]), 3)
 
 
+class Memory(ProductionBase):
+    def test_a_seat_carries_what_it_saw_into_the_next_room(self):
+        P, t = self.P, self.P.Tape("t")
+        t.say("a/hall", "note", text="heard in the hall")
+        t.say("a/hall", "view", channel="director", **P.view_fields(self.world, t.lines, "ann"))
+        t.say("a/shop", "enter", seat="ann", text="ann walks into the shop")
+        t.say("a/hall", "note", text="said in the hall after she left")
+        t.say("a/shop", "view", channel="director", **P.view_fields(self.world, t.lines, "ann"))
+        self.assertEqual(P.verify(self.world, t.lines, "t"), [])
+        self.assertEqual(t.lines[-1]["shown"], [3])
+        self.assertEqual(t.lines[-1]["carried"], [1])  # not line 4: she had left
+
+    def test_carrying_what_it_never_saw_is_refused(self):
+        P, t = self.P, self.P.Tape("t")
+        t.say("a/shop", "note", text="said in the shop")
+        t.say("a/hall", "view", channel="director", seat="ann", seat_room="a/hall", shown=[], carried=[1])
+        self.assertTrue(any(f.startswith("MEMORY") or f.startswith("W1") for f in P.verify(self.world, t.lines, "t")))
+
+    def test_a_view_in_the_wrong_room_is_refused(self):
+        P, t = self.P, self.P.Tape("t")
+        t.say("a/shop", "view", channel="director", seat="ann", seat_room="a/shop", shown=[], carried=[])
+        self.assertTrue(any("tape has it in a/hall" in f for f in P.verify(self.world, t.lines, "t")))
+
+
+class Rungs(ProductionBase):
+    def faults(self, *says):
+        t = self.P.Tape("t")
+        for room, kind, kw in says:
+            t.say(room, kind, **kw)
+        return self.P.verify(self.world, t.lines, "t")
+
+    def test_a_shopkeeper_answers_its_clients_in_its_room(self):
+        self.assertEqual(self.faults(("a/shop", "note", {"by": "ann", "text": "one loaf"}),
+                                     ("a/shop", "npc", {"by": "keeper", "act": "answer", "answers": 1, "text": "here"})), [])
+
+    def test_a_shopkeeper_may_not_start(self):
+        f = self.faults(("a/shop", "npc", {"by": "keeper", "act": "answer", "text": "buy bread"}))
+        self.assertTrue(any("may not start" in x for x in f))
+
+    def test_a_shopkeeper_ignores_strangers(self):
+        f = self.faults(("a/shop", "note", {"by": "bob", "text": "hey"}),
+                        ("a/shop", "npc", {"by": "keeper", "act": "answer", "answers": 1, "text": "yes?"}))
+        self.assertTrue(any("not addressed" in x for x in f))
+
+    def test_a_fixture_speaks_only_when_used(self):
+        ok = self.faults(("a/hall", "note", {"by": "ann", "to": "bell", "text": "ring it"}),
+                         ("a/hall", "npc", {"by": "bell", "act": "ring", "answers": 1, "text": "ding"}))
+        self.assertEqual(ok, [])
+        f = self.faults(("a/hall", "note", {"by": "ann", "text": "nice bell"}),
+                        ("a/hall", "npc", {"by": "bell", "act": "ring", "answers": 1, "text": "ding"}))
+        self.assertTrue(any("not addressed" in x for x in f))
+
+    def test_a_guard_may_start_but_only_in_its_room(self):
+        self.assertEqual(self.faults(("a/hall", "npc", {"by": "watch", "act": "chat", "text": "quiet night"})), [])
+        f = self.faults(("a/shop", "npc", {"by": "watch", "act": "chat", "text": "quiet night"}))
+        self.assertTrue(any("outside its room" in x for x in f))
+
+    def test_a_tutor_walks_anywhere(self):
+        self.assertEqual(self.faults(("a/shop", "npc", {"by": "tutor", "act": "guide", "text": "this is the shop"})), [])
+
+    def test_no_npc_is_an_officer_yet_and_acts_must_be_listed(self):
+        f = self.faults(("a/hall", "npc", {"by": "boss", "act": "order", "text": "march"}),
+                        ("a/hall", "npc", {"by": "watch", "act": "arrest", "text": "halt"}))
+        self.assertTrue(any("officer rung" in x for x in f))
+        self.assertTrue(any("may not 'arrest'" in x for x in f))
+
+
 @unittest.skipUnless(os.environ.get("GETTYSBURG_STAGE5"), "set GETTYSBURG_STAGE5 to the stage 5 packet to run")
 class SceneI1(unittest.TestCase):
     def test_the_committed_production_verifies(self):
@@ -246,7 +318,7 @@ class SceneI1(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-class Tutor(Production):
+class Tutor(ProductionBase):
     def test_the_walk_covers_every_reachable_room_and_keeps_whispers_to_their_seat(self):
         from harness.tutor import walk
         t = self.tape()
@@ -254,8 +326,15 @@ class Tutor(Production):
         self.assertIn("Address `a/hall`", text)
         self.assertIn("Address `a/shop`", text)
         self.assertNotIn("Address `dir`", text)  # not reachable by an exit
-        self.assertIn("beside board: the board says hello", text)
+        self.assertIn("beside board", text)
+        self.assertIn("the board says hello", text)
         self.assertIn("a whisper for ann", text)
         self.assertNotIn("a whisper for bob", text)
         self.assertIn("keeper**, a shopkeeper", text)
         self.assertEqual(text, walk(self.world, t.lines, "a/hall", "ann"))
+        from harness.tutor import stops
+        data = stops(self.world, t.lines, "a/hall", "ann")
+        self.assertEqual([s["address"] for s in data["stops"]], ["a/hall", "a/shop"])
+        talk = [x["text"] for s in data["stops"] for x in s["talk"]]
+        self.assertIn("a whisper for ann", talk)
+        self.assertNotIn("a whisper for bob", talk)
