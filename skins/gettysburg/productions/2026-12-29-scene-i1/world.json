@@ -1,0 +1,95 @@
+{
+ "note": "Every room, piece of equipment and NPC here is Sim. Positions, times and yards marked [A] in the script are placeholders so the reference world can run; none is history.",
+ "npcs": {
+  "courier_1": {
+   "may": [
+    "carry"
+   ],
+   "role": "Carries one message when handed it, along the pike, at the courier system's pace.",
+   "room": "cs/hq/cashtown",
+   "rung": "fixture"
+  },
+  "courier_2": {
+   "may": [
+    "carry"
+   ],
+   "role": "Carries one message when handed it.",
+   "room": "cs/hq/cashtown",
+   "rung": "fixture"
+  },
+  "narrator": {
+   "may": [
+    "guide",
+    "answer"
+   ],
+   "role": "Guides a visitor new to the game through the headquarters: what the map and the tray are for and how to read them. Answers with a source or says unknown (D4).",
+   "room": "cs/hq/cashtown",
+   "rung": "tutor"
+  },
+  "staff_officer": {
+   "may": [
+    "forward",
+    "answer"
+   ],
+   "role": "Holds the post when Lee rides out. Knows the couriers who come and go; forwards messages east along the pike and never acts (Stage 3 default [A]). A fiction device, no historical person.",
+   "room": "cs/hq/cashtown",
+   "rung": "shopkeeper"
+  }
+ },
+ "production": "2026-12-29-gettysburg-scene-i1",
+ "rooms": {
+  "cs/hq/cashtown": {
+   "equipment": {
+    "lee_map": {
+     "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map.",
+     "source": "Sim"
+    },
+    "lee_tray": {
+     "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met.",
+     "source": "Sim"
+    }
+   },
+   "exits": {
+    "east": "cs/road/chambersburg-pike"
+   },
+   "name": "Army of Northern Virginia headquarters, Cashtown",
+   "source": "Sim"
+  },
+  "cs/ridge/west-of-town": {
+   "equipment": {},
+   "exits": {
+    "west": "cs/road/chambersburg-pike"
+   },
+   "name": "The ridge west of the town",
+   "source": "Sim"
+  },
+  "cs/road/chambersburg-pike": {
+   "equipment": {},
+   "exits": {
+    "east": "cs/ridge/west-of-town",
+    "west": "cs/hq/cashtown"
+   },
+   "name": "The Chambersburg Pike, Cashtown to Gettysburg",
+   "source": "Sim"
+  },
+  "stage/director": {
+   "equipment": {
+    "script": {
+     "manual": "The typed script (item 16): ORDER lines are inputs, OUTCOME lines are predictions the world never reads, GLOSS lines say what is not performed and when it returns.",
+     "source": "Sim"
+    }
+   },
+   "exits": {},
+   "name": "The director's room: the script, predictions and moments",
+   "source": "Sim"
+  }
+ },
+ "seats": {
+  "lee": {
+   "held_by": "script",
+   "note": "In free play a visitor holds this seat. In this run the historical replay lines hold it.",
+   "room": "cs/hq/cashtown"
+  }
+ },
+ "skin": "gettysburg-1863"
+}

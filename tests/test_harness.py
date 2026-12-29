@@ -171,3 +171,76 @@ class SameLoop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Production(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT))
+        from harness import production as P
+        self.P = P
+        self.world = {
+            "rooms": {"a/hall": {"name": "Hall", "source": "Sim", "exits": {"east": "a/shop"},
+                                 "equipment": {"board": {"source": "Sim", "manual": "Read it."}}},
+                      "a/shop": {"name": "Shop", "source": "Real", "exits": {"west": "a/hall"}, "equipment": {}},
+                      "dir": {"name": "Director", "source": "Sim", "exits": {}, "equipment": {}}},
+            "npcs": {"keeper": {"room": "a/shop", "rung": "shopkeeper", "role": "sells", "may": ["answer"]},
+                     "tutor": {"room": "a/hall", "rung": "tutor", "role": "guides", "may": ["guide"]}},
+            "seats": {"ann": {"room": "a/hall", "held_by": "person"}},
+        }
+
+    def tape(self):
+        t = self.P.Tape("t")
+        t.say("dir", "open", channel="director", text="go")
+        t.say("a/hall", "note", equipment="board", text="the board says hello")
+        t.say("a/hall", "note", visibility="seat:bob", text="a whisper for bob")
+        t.say("a/shop", "note", text="said in the shop")
+        t.say("a/hall", "note", visibility="seat:ann", text="a whisper for ann")
+        shown = [l["seq"] for l in t.lines if self.P.visible_to(l, "ann", "a/hall")]
+        t.say("a/hall", "view", channel="director", seat="ann", seat_room="a/hall", shown=shown)
+        return t
+
+    def test_a_good_tape_passes_and_views_hold_only_what_the_seat_may_see(self):
+        t = self.tape()
+        self.assertEqual(self.P.verify(self.world, t.lines, "t"), [])
+        self.assertEqual(t.lines[-1]["shown"], [2, 5])
+
+    def test_tampering_is_refused_by_name(self):
+        t = self.tape()
+        t.lines[1]["text"] = "the board says goodbye"
+        self.assertTrue(any("RECEIPT_HASH_MISMATCH" in f for f in self.P.verify(self.world, t.lines, "t")))
+
+    def test_a_view_that_leaks_a_whisper_breaks_w1(self):
+        t = self.P.Tape("t")
+        t.say("a/hall", "note", visibility="seat:bob", text="for bob")
+        t.say("a/hall", "view", channel="director", seat="ann", seat_room="a/hall", shown=[1])
+        self.assertTrue(any(f.startswith("W1") for f in self.P.verify(self.world, t.lines, "t")))
+
+    def test_a_view_that_hides_what_the_seat_may_see_breaks_w1(self):
+        t = self.P.Tape("t")
+        t.say("a/hall", "note", text="public")
+        t.say("a/hall", "view", channel="director", seat="ann", seat_room="a/hall", shown=[])
+        self.assertTrue(any("leaves out" in f for f in self.P.verify(self.world, t.lines, "t")))
+
+    def test_talk_stays_in_its_room_and_beside_its_equipment(self):
+        t = self.tape()
+        self.assertEqual([l["seq"] for l in self.P.room_log(t.lines, "a/shop")], [4])
+        self.assertEqual([l["seq"] for l in self.P.room_log(t.lines, "a/hall", "board")], [2])
+        t2 = self.P.Tape("t")
+        t2.say("a/shop", "note", equipment="board", text="the board is not in the shop")
+        self.assertTrue(any(f.startswith("ROOM") for f in self.P.verify(self.world, t2.lines, "t")))
+
+    def test_unlabelled_parts_are_refused(self):
+        w = json.loads(json.dumps(self.world))
+        del w["rooms"]["a/shop"]["source"]
+        w["npcs"]["keeper"]["rung"] = "wizard"
+        w["rooms"]["a/hall"]["equipment"]["board"]["manual"] = ""
+        faults = self.P.check_world(w)
+        self.assertEqual(len([f for f in faults if f.startswith("LABEL")]), 3)
+
+
+@unittest.skipUnless(os.environ.get("GETTYSBURG_STAGE5"), "set GETTYSBURG_STAGE5 to the stage 5 packet to run")
+class SceneI1(unittest.TestCase):
+    def test_the_committed_production_verifies(self):
+        r = run(ROOT / "skins/gettysburg/scene_i1.py", "verify", os.environ["GETTYSBURG_STAGE5"],
+                ROOT / "skins/gettysburg/productions/2026-12-29-scene-i1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

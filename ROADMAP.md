@@ -23,6 +23,13 @@ strategy is compiled into a script that runs inside its deadband until surprise
 wakes the keeper (erised-exocortex). Rewinds keep their scars. The last joint
 stays soft: some seat is always a person, on purpose.
 
+The stage is a MUD the engineers build ([note 036](notes/036-the-stage-is-a-mud-the-engineers-build.md)):
+rooms are addresses with exits between them; equipment in a room carries its
+manual; NPCs stand on an autonomy ladder (fixture, shopkeeper, guard, tutor,
+officer), and a tutor walks any greenhorn, agent or person, through the rooms
+until they can work alone; a conversation stays in the room where it was asked,
+beside the equipment it is about.
+
 Gettysburg is the first skin: every seat scripted or a model, every room `Sim`.
 The fleet table is the second, already played: the fleet as a party doing real
 work. The Thor's room, and one day a boat, are skins where rooms go `Real`.
@@ -58,11 +65,11 @@ work. The Thor's room, and one day a boat, are skins where rooms go `Real`.
 
 | Version | Earned by this real use | True in use before it moves | State |
 |---|---|---|---|
-| 0.1 The scene plays itself | Gettysburg Scene I.1 (Lee at Cashtown) run as a production: seats, rooms, cadence and scripted beats on a hash-chained tape, played end to end by a person in the web build | A person plays it through once; the tape replays byte for byte on the cloud and the Thor; stripping the outcomes changes nothing; every seat's and room's source is labelled on the tape | drawn |
+| 0.1 The scene plays itself | Gettysburg Scene I.1 (Lee at Cashtown) run as a production: rooms with addresses, equipment with manuals, NPCs placed on the ladder, scripted beats on a hash-chained tape, played end to end by a person in the web build, with the tutor walking them in | A person plays it through once; the tape replays byte for byte on the cloud and the Thor; stripping the outcomes changes nothing; every room, piece of equipment, NPC and seat says what feeds it; every view holds only what was said in its room | drawn |
 | 0.2 The honest tape | One live production, a Gettysburg session with a model in the Narrator's seat and a game night, captured at a gateway that holds the keys | The gateway diff shows the tape is what crossed the wire; W1 holds on the gateway tape; a branch re-asks the model and is recorded as a new sample, not a replay | drawn |
 | 0.3 A room goes real | The Thor's room as a room with gauges whose source is `Real` (its own sensors, then the ESP32-S3 with csi-snap and deadband-link announced as a room), inside a production where seats tend it | No change to the fiction's laws to add the room; when a gauge cannot be read the room says so; the tape and an outside witness agree on what was missed | drawn |
 | 0.4 The deadband holds | A strategy proven across nights compiled into a script that tends the real room for a week, wired to nothing that moves | The script runs inside its deadband; every breach wakes a keeper, carries its cause and stays as a scar; the deadband was priced from history, not authored | drawn |
-| 0.5 The fleet table in service | The cloud and Thor quest loop run as a production: Thor agents as seats, quests as scenes, the cloud judge as referee, results as receipts | A month of nights; every accepted result has its evidence on the tape; scars from failed quests are read by the next night; a fresh reader finds nothing accepted that the tape cannot back | drawn |
+| 0.5 The fleet table in service | The cloud and Thor quest loop run as a production: areas as rooms, the runner and checks as equipment with `QUESTS.md` as their manual, Thor agents as NPCs on the ladder, `LESSONS.md` as the tutor, quests as scenes, the cloud judge as referee, results as receipts kept in their area | A month of nights; every accepted result has its evidence on the tape; scars from failed quests are read by the next night; a fresh reader finds nothing accepted that the tape cannot back | drawn |
 | 0.6 A prediction earns its keep | One real decision taken because a pre-registered prediction from a night held | Predictions declared before the night with their probabilities, scored against a ledger-only forecaster, and the premise was not the prediction | drawn |
 | 0.7 Work-product out | A night whose output is a build page another person uses: Gettysburg assets from sourced records, or the room skin's parts and wiring | Someone who was not at the table builds from the page alone | drawn |
 | 0.8 A stranger stages a skin | A newcomer authors a new skin from SCHEMA and the docs alone, without the code | Every guess they had to make is fixed in the docs; the Rust and Python pieces agree on the locked vectors | drawn |
@@ -99,5 +106,5 @@ change makes stale).
 | Same beats, cloud against the Thor | `skins/gettysburg/same_loop.py`; fleet quest 200 | cloud side done; Thor side queued |
 | Ledger from runs on the Thor | fleet quest 210 | queued |
 | A room that can say it could not look, with an outside witness | `harness/record.py`, `witness.py`, `join.py`; fleet quest 220 | tested on stand-in files; Thor run queued |
-| Scene I.1 as a production on a hash-chained tape | next | drawn |
+| Scene I.1 as a production: four rooms, two pieces of equipment, four NPCs, 49 chained lines | `skins/gettysburg/scene_i1.py`, `harness/production.py`; fleet quest 230 | runs and verifies in the cloud (chain, rooms, W1, byte replay, strip); Thor run queued |
 | Scene I.1 playable in the web build | the Gettysburg UI work | being built |
