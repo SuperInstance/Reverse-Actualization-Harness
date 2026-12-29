@@ -10,7 +10,9 @@ asked, next to the equipment they are about.
 
 So a production has:
   rooms      address -> {name, exits {direction: address}, source Sim|Mixed|Real,
-             equipment {id: {manual, source}}}
+             equipment {id: {manual, source}}, manual?, carried_by?}
+             A room with carried_by is a place a seat carries with it (Lee's
+             map, his tray): what is said there goes wherever the seat goes.
   npcs       id -> {room, rung (AUTONOMY), role, may [verbs]}
   seats      id -> {room, held_by person|model|script|empty}
 and a tape where every line is said in a room (and, when it is about a piece of
@@ -92,10 +94,21 @@ def visible_to(line: dict, seat: str, room: str) -> bool:
     return vis == "all" or vis == f"seat:{seat}"
 
 
+def present(world: dict, seat: str, room: str) -> list:
+    """The rooms a seat is in: the one it stands in, and the places it carries."""
+    return [room] + sorted(a for a, r in world.get("rooms", {}).items() if r.get("carried_by") == seat and a != room)
+
+
+def sees(world: dict, line: dict, seat: str, room: str) -> bool:
+    return any(visible_to(line, seat, r) for r in present(world, seat, room))
+
+
 def check_world(world: dict) -> list:
     faults = []
     rooms = world.get("rooms", {})
     for addr, r in rooms.items():
+        if r.get("carried_by") and r["carried_by"] not in world.get("seats", {}):
+            faults.append(f"ROOM {addr} is carried by {r['carried_by']}, who is not a seat")
         if r.get("source") not in SOURCES:
             faults.append(f"LABEL room {addr} has no source")
         for d, to in r.get("exits", {}).items():
@@ -181,9 +194,9 @@ def verify(world: dict, lines: list, name: str) -> list:
                 if s >= i or s not in by_seq:
                     faults.append(f"W1 line {i}: view of {seat} names a line from its future ({s})")
             for s in l.get("shown", []):
-                if s in by_seq and not visible_to(by_seq[s], seat, room):
+                if s in by_seq and not sees(world, by_seq[s], seat, room):
                     faults.append(f"W1 line {i}: view of {seat} in {room} shows line {s}, which it may not see")
-            expect = [s for s, x in by_seq.items() if s < i and x.get("kind") != "view" and visible_to(x, seat, room)]
+            expect = [s for s, x in by_seq.items() if s < i and x.get("kind") != "view" and sees(world, x, seat, room)]
             if sorted(l.get("shown", [])) != expect:
                 faults.append(f"W1 line {i}: view of {seat} leaves out lines it may see")
             if seat in memory:
@@ -197,7 +210,7 @@ def verify(world: dict, lines: list, name: str) -> list:
                 memory[seat] |= set(expect)
         elif kind not in ("enter",):
             for s, r in where.items():
-                if visible_to(l, s, r):
+                if sees(world, l, s, r):
                     memory[s].add(i)
     return faults
 
@@ -211,7 +224,7 @@ def remembered(world: dict, lines: list, seat: str) -> list:
             where = l["room"]
         elif l.get("kind") == "view" and l.get("seat") == seat:
             mem |= set(l.get("shown", []))
-        elif l.get("kind") != "view" and visible_to(l, seat, where):
+        elif l.get("kind") != "view" and sees(world, l, seat, where):
             mem.add(l["seq"])
     return sorted(mem)
 
@@ -233,6 +246,6 @@ def view_fields(world: dict, lines: list, seat: str) -> dict:
     """The fields of a view line for a seat now: its room, the room's talk it may
     see (shown) and what else it remembers (carried)."""
     room = seat_room(world, lines, seat)
-    shown = [l["seq"] for l in lines if l.get("kind") != "view" and visible_to(l, seat, room)]
+    shown = [l["seq"] for l in lines if l.get("kind") != "view" and sees(world, l, seat, room)]
     carried = sorted(set(remembered(world, lines, seat)) - set(shown))
     return {"seat": seat, "seat_room": room, "shown": shown, "carried": carried}

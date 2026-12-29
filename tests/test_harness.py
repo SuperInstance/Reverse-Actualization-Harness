@@ -267,6 +267,27 @@ class Memory(ProductionBase):
         self.assertTrue(any("tape has it in a/hall" in f for f in P.verify(self.world, t.lines, "t")))
 
 
+class Carried(ProductionBase):
+    def test_a_carried_place_goes_with_the_seat(self):
+        P = self.P
+        w = json.loads(json.dumps(self.world))
+        w["rooms"]["ann/notebook"] = {"name": "Ann's notebook", "source": "Sim", "carried_by": "ann", "exits": {},
+                                      "equipment": {}, "manual": "What Ann writes down."}
+        t = P.Tape("t")
+        t.say("ann/notebook", "note", visibility="seat:ann", text="bread is dear")
+        t.say("a/shop", "enter", seat="ann", text="ann walks into the shop")
+        t.say("a/shop", "view", channel="director", **P.view_fields(w, t.lines, "ann"))
+        self.assertEqual(P.verify(w, t.lines, "t"), [])
+        self.assertEqual(t.lines[-1]["shown"], [1, 2])
+        from harness.tutor import stops
+        self.assertEqual([x["address"] for x in stops(w, t.lines, "a/shop", "ann")["stops"]][:2], ["a/shop", "ann/notebook"])
+
+    def test_a_place_carried_by_nobody_is_refused(self):
+        w = json.loads(json.dumps(self.world))
+        w["rooms"]["x/bag"] = {"name": "A bag", "source": "Sim", "carried_by": "ghost", "exits": {}, "equipment": {}}
+        self.assertTrue(any("not a seat" in f for f in self.P.check_world(w)))
+
+
 class Rungs(ProductionBase):
     def faults(self, *says):
         t = self.P.Tape("t")

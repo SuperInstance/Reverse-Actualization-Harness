@@ -21,6 +21,8 @@ from harness.production import Tape, verify, canon, sha, view_fields  # noqa: E4
 
 NAME = "2026-12-29-gettysburg-scene-i1"
 HQ, PIKE, RIDGE, DIRECTOR = "cs/hq/cashtown", "cs/road/chambersburg-pike", "cs/ridge/west-of-town", "stage/director"
+MAP, TRAY = "cs/lee/map", "cs/lee/tray"   # the same addresses as the web UI's places
+PLACE = {"lee_map": MAP, "lee_tray": TRAY}
 # Script lines spoken to someone in the room, by line number: the staff officer is
 # addressed by Stage 4's line 12 ("Lee to staff ..."). [A]: the addressee is read
 # from the line's words; the script format has no "to" field yet.
@@ -37,17 +39,18 @@ WORLD = {
     "note": "Every room, piece of equipment and NPC here is Sim. Positions, times and yards marked [A] in the script are placeholders so the reference world can run; none is history.",
     "rooms": {
         HQ: {"name": "Army of Northern Virginia headquarters, Cashtown", "source": "Sim",
-             "exits": {"east": PIKE},
-             "equipment": {
-                 "lee_map": {"name": "Lee's map", "source": "Sim", "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."},
-                 "lee_tray": {"name": "Lee's tray", "source": "Sim", "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."}}},
+             "exits": {"east": PIKE}, "equipment": {}},
         PIKE: {"name": "The Chambersburg Pike, Cashtown to Gettysburg", "source": "Sim",
                "exits": {"west": HQ, "east": RIDGE}, "equipment": {}},
         RIDGE: {"name": "The ridge west of the town", "source": "Sim",
                 "exits": {"west": PIKE}, "equipment": {}},
+        MAP: {"name": "Lee's paper map", "source": "Sim", "carried_by": "lee", "exits": {}, "equipment": {},
+              "manual": "Holds only what was reported to you, each mark with who sent it and when it was observed. It goes where you go, and so does what was said into it."},
+        TRAY: {"name": "Lee's tray", "source": "Sim", "carried_by": "lee", "exits": {}, "equipment": {},
+               "manual": "Standing orders and the choices waiting on the commander, newest on top. An order with a condition expires when the condition is met."},
         DIRECTOR: {"name": "The director's room: the script, predictions and moments", "source": "Sim",
                    "exits": {},
-                   "equipment": {"script": {"source": "Sim", "manual": "The typed script (item 16): ORDER lines are inputs, OUTCOME lines are predictions the world never reads, GLOSS lines say what is not performed and when it returns."}}},
+                   "equipment": {"script": {"name": "the script", "source": "Sim", "manual": "The typed script (item 16): ORDER lines are inputs, OUTCOME lines are predictions the world never reads, GLOSS lines say what is not performed and when it returns."}}},
     },
     "npcs": {
         "staff_officer": {"room": HQ, "rung": "shopkeeper", "role": "Holds the post when Lee rides out. Knows the couriers who come and go; forwards messages east along the pike and never acts (Stage 3 default [A]). A fiction device, no historical person.", "may": ["forward", "answer"], "clients": ["lee", "courier_1", "courier_2"]},
@@ -94,9 +97,9 @@ def build(stage5: Path, *, strip: bool = False):
         by_tick.setdefault(t, []).append(inp)
     numbered = {i: ln for i, ln in enumerate(lines)}
     # the tutor walks the newcomer in the seat through the headquarters, before the first beat
-    for eq in ("lee_map", "lee_tray"):
-        tape.say(HQ, "npc", by="narrator", act="guide", to="lee", equipment=eq, at=fic(0), tick=0,
-                 text=f"This is {WORLD['rooms'][HQ]['equipment'][eq]['name']}. " + WORLD["rooms"][HQ]["equipment"][eq]["manual"])
+    for place in (MAP, TRAY):
+        tape.say(place, "npc", by="narrator", act="guide", to="lee", at=fic(0), tick=0,
+                 text=f"This is {WORLD['rooms'][place]['name']}. " + WORLD["rooms"][place]["manual"])
     clk = Clock(World(), checkpoint_every=60)
     for t, inp in ins:
         clk.schedule(t, inp)
@@ -118,12 +121,12 @@ def build(stage5: Path, *, strip: bool = False):
         for inp in by_tick.get(tick, []):
             ln = numbered[inp["seq"]]
             if inp["verb"] == "say" and ln["n"] in ADDRESSED:
-                said = tape.say(HQ, "note", equipment=inp["seat"], by="lee", to=ADDRESSED[ln["n"]],
+                said = tape.say(HQ, "note", by="lee", to=ADDRESSED[ln["n"]],
                                 n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
                 tape.say(HQ, "npc", by=ADDRESSED[ln["n"]], act="answer", answers=said["seq"], to="lee",
                          at=fic(tick), tick=tick, text=STAFF_ACK)
             elif inp["verb"] == "say":
-                tape.say(HQ, "note", equipment=inp["seat"], visibility="seat:lee", by="lee" if inp["seat"] == "lee_tray" else "report",
+                tape.say(PLACE[inp["seat"]], "note", visibility="seat:lee", by="lee" if inp["seat"] == "lee_tray" else "report",
                          n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
             elif inp["verb"] == "enter":
                 tape.say(HQ, "order", by="lee", n=ln["n"], at=fic(tick), tick=tick, text=ln["line"], source=ln.get("source"))
@@ -168,8 +171,9 @@ def write(out: Path, world, tape):
           f"Tape: {len(tape.lines)} lines, tip `{tape.lines[-1]['hash'][:16]}`.", "",
           "| Line kind | Count |", "|---|---:|"] + [f"| {k} | {v} |" for k, v in sorted(kinds.items())] + \
          ["", "| Room | Lines kept there |", "|---|---:|"] + [f"| `{k}` | {v} |" for k, v in sorted(rooms.items())] + \
-         ["", "Lee carries what he saw and read in a room when he leaves it; each view lists the room's talk (shown)",
-          "and the rest he remembers (carried). The Narrator (tutor) walks the seat through the map and tray at the",
+         ["", "Lee's map and tray are places he carries (cs/lee/map, cs/lee/tray, the web UI's addresses): what is said",
+          "into them goes with him. He also remembers what he saw in a room after he leaves it; each view lists the",
+          "talk of the rooms he is in (shown) and the rest he remembers (carried). The Narrator (tutor) walks the seat through the map and tray at the",
           "start; the staff officer (shopkeeper) answers Lee's order to the staff, and only that. The couriers",
           "(fixtures) are not handed a message in this scene, so they stay silent.", "",
           "Not modelled yet: the courier system, the sound log, dice, and any NPC voice beyond the placeholder words."]

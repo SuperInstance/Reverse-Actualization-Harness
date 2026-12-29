@@ -11,26 +11,15 @@
    "address": "cs/hq/cashtown",
    "name": "Army of Northern Virginia headquarters, Cashtown",
    "source": "Sim",
+   "manual": null,
+   "carried_by": null,
    "exits": [
     {
      "direction": "east",
      "to": "cs/road/chambersburg-pike"
     }
    ],
-   "equipment": [
-    {
-     "id": "lee_map",
-     "name": "Lee's map",
-     "source": "Sim",
-     "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."
-    },
-    {
-     "id": "lee_tray",
-     "name": "Lee's tray",
-     "source": "Sim",
-     "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."
-    }
-   ],
+   "equipment": [],
    "npcs": [
     {
      "id": "courier_1",
@@ -73,60 +62,12 @@
    ],
    "talk": [
     {
-     "seq": 12,
-     "at": "Jul1 10:00:00",
-     "by": "narrator",
-     "kind": "npc",
-     "equipment": "lee_map",
-     "text": "This is Lee's map. Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map."
-    },
-    {
-     "seq": 13,
-     "at": "Jul1 10:00:00",
-     "by": "narrator",
-     "kind": "npc",
-     "equipment": "lee_tray",
-     "text": "This is Lee's tray. Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met."
-    },
-    {
      "seq": 14,
      "at": "Jul1 10:00:00",
      "by": "lee",
      "kind": "order",
      "equipment": null,
      "text": "Lee, 3 aides, 2 couriers, mounted, at the Cashtown post"
-    },
-    {
-     "seq": 15,
-     "at": "Jul1 10:00:00",
-     "by": "report",
-     "kind": "note",
-     "equipment": "lee_map",
-     "text": "Lee's map holds a scout's report: \"Union army north of the Potomac\", observed Jun 28"
-    },
-    {
-     "seq": 16,
-     "at": "Jul1 10:00:00",
-     "by": "report",
-     "kind": "note",
-     "equipment": "lee_map",
-     "text": "Lee's map holds Hill's report: \"Union horsemen at Gettysburg\", observed Jun 30, with the judgement \"militia or cavalry at most\""
-    },
-    {
-     "seq": 17,
-     "at": "Jul1 10:00:00",
-     "by": "lee",
-     "kind": "note",
-     "equipment": "lee_tray",
-     "text": "Lee to his corps commanders, standing: no general engagement. Condition: until the army is concentrated"
-    },
-    {
-     "seq": 28,
-     "at": "Jul1 12:30:00",
-     "by": "lee",
-     "kind": "note",
-     "equipment": "lee_tray",
-     "text": "Slot. Lee's choice: stay, ride east, or send an aide forward. Free play: the visitor fills it. Historical replay: \"Lee rides east\" at the sourced departure time"
     },
     {
      "seq": 29,
@@ -141,7 +82,7 @@
      "at": "Jul1 12:30:00",
      "by": "lee",
      "kind": "note",
-     "equipment": "lee_tray",
+     "equipment": null,
      "text": "(Replay) Lee to staff: forward messages east along the pike"
     },
     {
@@ -155,9 +96,83 @@
    ]
   },
   {
+   "address": "cs/lee/map",
+   "name": "Lee's paper map",
+   "source": "Sim",
+   "manual": "Holds only what was reported to you, each mark with who sent it and when it was observed. It goes where you go, and so does what was said into it.",
+   "carried_by": "lee",
+   "exits": [],
+   "equipment": [],
+   "npcs": [],
+   "talk": [
+    {
+     "seq": 12,
+     "at": "Jul1 10:00:00",
+     "by": "narrator",
+     "kind": "npc",
+     "equipment": null,
+     "text": "This is Lee's paper map. Holds only what was reported to you, each mark with who sent it and when it was observed. It goes where you go, and so does what was said into it."
+    },
+    {
+     "seq": 15,
+     "at": "Jul1 10:00:00",
+     "by": "report",
+     "kind": "note",
+     "equipment": null,
+     "text": "Lee's map holds a scout's report: \"Union army north of the Potomac\", observed Jun 28"
+    },
+    {
+     "seq": 16,
+     "at": "Jul1 10:00:00",
+     "by": "report",
+     "kind": "note",
+     "equipment": null,
+     "text": "Lee's map holds Hill's report: \"Union horsemen at Gettysburg\", observed Jun 30, with the judgement \"militia or cavalry at most\""
+    }
+   ]
+  },
+  {
+   "address": "cs/lee/tray",
+   "name": "Lee's tray",
+   "source": "Sim",
+   "manual": "Standing orders and the choices waiting on the commander, newest on top. An order with a condition expires when the condition is met.",
+   "carried_by": "lee",
+   "exits": [],
+   "equipment": [],
+   "npcs": [],
+   "talk": [
+    {
+     "seq": 13,
+     "at": "Jul1 10:00:00",
+     "by": "narrator",
+     "kind": "npc",
+     "equipment": null,
+     "text": "This is Lee's tray. Standing orders and the choices waiting on the commander, newest on top. An order with a condition expires when the condition is met."
+    },
+    {
+     "seq": 17,
+     "at": "Jul1 10:00:00",
+     "by": "lee",
+     "kind": "note",
+     "equipment": null,
+     "text": "Lee to his corps commanders, standing: no general engagement. Condition: until the army is concentrated"
+    },
+    {
+     "seq": 28,
+     "at": "Jul1 12:30:00",
+     "by": "lee",
+     "kind": "note",
+     "equipment": null,
+     "text": "Slot. Lee's choice: stay, ride east, or send an aide forward. Free play: the visitor fills it. Historical replay: \"Lee rides east\" at the sourced departure time"
+    }
+   ]
+  },
+  {
    "address": "cs/road/chambersburg-pike",
    "name": "The Chambersburg Pike, Cashtown to Gettysburg",
    "source": "Sim",
+   "manual": null,
+   "carried_by": null,
    "exits": [
     {
      "direction": "east",
@@ -185,6 +200,8 @@
    "address": "cs/ridge/west-of-town",
    "name": "The ridge west of the town",
    "source": "Sim",
+   "manual": null,
+   "carried_by": null,
    "exits": [
     {
      "direction": "west",

@@ -21,19 +21,29 @@ from .production import AUTONOMY_MEANS, room_log, visible_to
 TALK = ("note", "order", "event", "npc", "enter")
 
 
+def _order(world: dict, start: str, seat: str | None) -> list:
+    """The room the walk starts in, the places the seat carries, then every room
+    reachable by exits, breadth first."""
+    rooms = world["rooms"]
+    if start not in rooms:
+        raise SystemExit(f"no room {start!r}; rooms: {', '.join(sorted(rooms))}")
+    carried = sorted(a for a, r in rooms.items() if seat and r.get("carried_by") == seat and a != start)
+    seen, order, q = {start, *carried}, [start] + carried, deque([start])
+    while q:
+        a = q.popleft()
+        for d in sorted(rooms[a].get("exits", {})):
+            to = rooms[a]["exits"][d]
+            if to not in seen:
+                seen.add(to); order.append(to); q.append(to)
+    return order
+
+
 def stops(world: dict, lines: list, start: str, seat: str | None = None) -> dict:
     """The walk as data: one stop per room reachable from start, breadth first."""
     rooms = world["rooms"]
     if start not in rooms:
         raise SystemExit(f"no room {start!r}; rooms: {', '.join(sorted(rooms))}")
-    seen, order, q = {start}, [], deque([start])
-    while q:
-        a = q.popleft()
-        order.append(a)
-        for d in sorted(rooms[a].get("exits", {})):
-            to = rooms[a]["exits"][d]
-            if to not in seen:
-                seen.add(to); q.append(to)
+    order = _order(world, start, seat)
     out = {"production": world.get("production"), "start": start, "seat": None, "stops": []}
     if seat:
         s = world.get("seats", {}).get(seat, {})
@@ -41,7 +51,8 @@ def stops(world: dict, lines: list, start: str, seat: str | None = None) -> dict
     for a in order:
         r = rooms[a]
         out["stops"].append({
-            "address": a, "name": r["name"], "source": r["source"],
+            "address": a, "name": r["name"], "source": r["source"], "manual": r.get("manual"),
+            "carried_by": r.get("carried_by"),
             "exits": [{"direction": d, "to": t} for d, t in sorted(r.get("exits", {}).items())],
             "equipment": [{"id": eq, "name": e.get("name", eq), "source": e["source"], "manual": e["manual"]}
                           for eq, e in sorted(r.get("equipment", {}).items())],
@@ -57,24 +68,18 @@ def stops(world: dict, lines: list, start: str, seat: str | None = None) -> dict
 
 def walk(world: dict, lines: list, start: str, seat: str | None = None) -> str:
     rooms = world["rooms"]
-    if start not in rooms:
-        raise SystemExit(f"no room {start!r}; rooms: {', '.join(sorted(rooms))}")
-    seen, order, q = {start}, [], deque([start])
-    while q:
-        a = q.popleft()
-        order.append(a)
-        for d in sorted(rooms[a].get("exits", {})):
-            to = rooms[a]["exits"][d]
-            if to not in seen:
-                seen.add(to); q.append(to)
+    order = _order(world, start, seat)
     out = [f"# A walk through {world.get('production', 'this production')}", ""]
     if seat:
         s = world.get("seats", {}).get(seat, {})
-        out += [f"You are in the seat `{seat}`, held by {s.get('held_by', 'nobody')}. You may see what is said in the room you are in, openly or to you.", ""]
+        out += [f"You are in the seat `{seat}`, held by {s.get('held_by', 'nobody')}. You may see what is said in the room you are in and in the places you carry, openly or to you.", ""]
     for i, a in enumerate(order, 1):
         r = rooms[a]
         exits = ", ".join(f"{d} to `{t}`" for d, t in sorted(r.get("exits", {}).items())) or "none"
-        out += [f"## {i}. {r['name']}", "", f"Address `{a}`. Fed by: {r['source']}. Exits: {exits}.", ""]
+        carried = f" You carry it with you." if seat and r.get("carried_by") == seat else ""
+        out += [f"## {i}. {r['name']}", "", f"Address `{a}`. Fed by: {r['source']}. Exits: {exits}.{carried}", ""]
+        if r.get("manual"):
+            out += [r["manual"], ""]
         for eq, e in sorted(r.get("equipment", {}).items()):
             out += [f"- **{eq}** ({e['source']}): {e['manual']}"]
         npcs = [(n, x) for n, x in sorted(world.get("npcs", {}).items()) if x["room"] == a]

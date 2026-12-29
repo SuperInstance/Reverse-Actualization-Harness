@@ -54,3 +54,7 @@ The cloud and Thor quest loop is already a MUD built this way, without the names
 
 - **A seat forgets the rooms it left.** On the ridge Lee sees nothing of his own map. That is a modelling gap, not history: what a seat carries between rooms needs its own law.
 - **No NPC has spoken yet.** The ladder is a promise until one does and a tape shows it kept to its rung.
+
+## Later the same night: places a seat carries
+
+The web build of Scene I.1 gives Lee places with their own addresses, `cs/lee/map` and `cs/lee/tray`, where what is asked and said stays. They go where Lee goes. So a production now has rooms a seat carries (`carried_by`): what is said into Lee's map goes with him to the ridge, while what was said in the headquarters stays there, beside the staff officer, and Lee keeps only his memory of it. Both of Casey's rules hold at once: talk stays where it was asked, and the equipment it is attached to may travel.

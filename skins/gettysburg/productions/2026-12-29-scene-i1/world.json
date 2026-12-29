@@ -44,22 +44,27 @@
  "production": "2026-12-29-gettysburg-scene-i1",
  "rooms": {
   "cs/hq/cashtown": {
-   "equipment": {
-    "lee_map": {
-     "manual": "Holds every report said into it, each with who sent it and when it was observed. It shows only what reached this room: a report is a whisper to the seat that owns the map.",
-     "name": "Lee's map",
-     "source": "Sim"
-    },
-    "lee_tray": {
-     "manual": "Holds standing orders and the choices waiting on the commander. An order with a condition expires when the condition is met.",
-     "name": "Lee's tray",
-     "source": "Sim"
-    }
-   },
+   "equipment": {},
    "exits": {
     "east": "cs/road/chambersburg-pike"
    },
    "name": "Army of Northern Virginia headquarters, Cashtown",
+   "source": "Sim"
+  },
+  "cs/lee/map": {
+   "carried_by": "lee",
+   "equipment": {},
+   "exits": {},
+   "manual": "Holds only what was reported to you, each mark with who sent it and when it was observed. It goes where you go, and so does what was said into it.",
+   "name": "Lee's paper map",
+   "source": "Sim"
+  },
+  "cs/lee/tray": {
+   "carried_by": "lee",
+   "equipment": {},
+   "exits": {},
+   "manual": "Standing orders and the choices waiting on the commander, newest on top. An order with a condition expires when the condition is met.",
+   "name": "Lee's tray",
    "source": "Sim"
   },
   "cs/ridge/west-of-town": {
@@ -83,6 +88,7 @@
    "equipment": {
     "script": {
      "manual": "The typed script (item 16): ORDER lines are inputs, OUTCOME lines are predictions the world never reads, GLOSS lines say what is not performed and when it returns.",
+     "name": "the script",
      "source": "Sim"
     }
    },
