@@ -107,4 +107,5 @@ change makes stale).
 | Ledger from runs on the Thor | fleet quest 210 | queued |
 | A room that can say it could not look, with an outside witness | `harness/record.py`, `witness.py`, `join.py`; fleet quest 220 | tested on stand-in files; Thor run queued |
 | Scene I.1 as a production: four rooms, two pieces of equipment, four NPCs, 49 chained lines | `skins/gettysburg/scene_i1.py`, `harness/production.py`; fleet quest 230 | runs and verifies in the cloud (chain, rooms, W1, byte replay, strip); Thor run queued |
+| The tutor's walk, for any greenhorn agent or person | `harness/tutor.py`; Scene I.1's walk in `TUTOR-WALK.md` | runs; scripted tutor, the rung's floor |
 | Scene I.1 playable in the web build | the Gettysburg UI work | being built |

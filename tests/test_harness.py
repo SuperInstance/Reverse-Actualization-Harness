@@ -244,3 +244,18 @@ class SceneI1(unittest.TestCase):
         r = run(ROOT / "skins/gettysburg/scene_i1.py", "verify", os.environ["GETTYSBURG_STAGE5"],
                 ROOT / "skins/gettysburg/productions/2026-12-29-scene-i1")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class Tutor(Production):
+    def test_the_walk_covers_every_reachable_room_and_keeps_whispers_to_their_seat(self):
+        from harness.tutor import walk
+        t = self.tape()
+        text = walk(self.world, t.lines, "a/hall", "ann")
+        self.assertIn("Address `a/hall`", text)
+        self.assertIn("Address `a/shop`", text)
+        self.assertNotIn("Address `dir`", text)  # not reachable by an exit
+        self.assertIn("beside board: the board says hello", text)
+        self.assertIn("a whisper for ann", text)
+        self.assertNotIn("a whisper for bob", text)
+        self.assertIn("keeper**, a shopkeeper", text)
+        self.assertEqual(text, walk(self.world, t.lines, "a/hall", "ann"))

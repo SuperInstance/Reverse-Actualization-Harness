@@ -117,6 +117,7 @@ Standard library Python. `python3 -m unittest discover -s tests -v` runs their t
 | `python3 -m harness.record`, `harness.witness`, `harness.join` | A sensor tape with both clocks and "could not read" in place of numbers, a separate witness, and a join that finds what the tape missed |
 | `skins/gettysburg/same_loop.py` | The same loop on two machines, checkpoint for checkpoint |
 | `skins/gettysburg/scene_i1.py build\|verify` | Scene I.1 as a production: rooms, equipment with manuals, NPCs on the ladder, and a hash-chained tape whose views keep talk in its room |
+| `python3 -m harness.tutor <production> --seat S` | The tutor's walk: every room a seat can reach, its equipment and manuals, its NPCs and their rung, and the talk kept there that the seat may see |
 
 ---
 
