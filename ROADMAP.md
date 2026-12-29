@@ -112,3 +112,13 @@ change makes stale).
 | NPCs that speak within their rung | `harness/production.py` (RUNG); the Narrator guides, the staff officer answers | runs; deterministic words on the tape |
 | A local model's voice for the NPC lines, as a layer beside the tape | `voices/voice.py`, `voices/voice_check.py`; fleet quest 240 | check runs; Thor run queued |
 | Scene I.1 playable in the web build | the Gettysburg UI work | being built |
+
+## 0.2 prepared
+
+| Piece | Where | State |
+|---|---|---|
+| A played web session written onto a production tape, replayed state for state | `skins/gettysburg/session/` (`replay.mjs`, `session.py`) | runs in the cloud; an agent's 16-command session replays exactly |
+| The gateway recorder: holds the key, builds each prompt from the seat's view, writes request and response bytes with their hashes | `harness/gateway.py` | runs against a stub provider; W1 and request-from-view checks refuse tampering |
+| The gateway against a real model, and the referee's re-ask test | fleet quest 250 | queued |
+| A played session by a person | the Gettysburg web build | drawn |
+

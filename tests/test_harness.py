@@ -359,3 +359,58 @@ class Tutor(ProductionBase):
         talk = [x["text"] for s in data["stops"] for x in s["talk"]]
         self.assertIn("a whisper for ann", talk)
         self.assertNotIn("a whisper for bob", talk)
+
+
+class Gateway(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT))
+        from harness import gateway as G
+        self.G = G
+        self.n = 0
+
+        def stub(body: bytes) -> bytes:  # a provider that answers by number, and repeats nothing it was not shown
+            self.n += 1
+            return json.dumps({"choices": [{"message": {"content": f"Reply {self.n}, sir."}}]}).encode()
+        self.stub = stub
+
+    def test_a_demo_through_the_gateway_checks_clean(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = self.G.demo(Path(d), None, "stub-model", None, send=self.stub)
+            world, name, lines = self.G.load(Path(d))
+            self.assertEqual(self.G.check(world, lines, name), [])
+            calls = [l for l in lines if l["kind"] == "call"]
+            self.assertEqual(len(calls), 4)
+            b_requests = [l["request"] for l in calls if l["by"] == "B"]
+            self.assertTrue(all("The ford at the mill" not in r for r in b_requests))
+            a_requests = [l["request"] for l in calls if l["by"] == "A"]
+            self.assertIn("The ford at the mill is unguarded.", a_requests[0])
+            self.assertNotIn("Authorization", (Path(d) / "tape" / "tape.jsonl").read_text())
+
+    def test_a_request_not_built_from_its_view_is_refused_and_a_leaked_whisper_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.G.demo(Path(d), None, "stub-model", None, send=self.stub)
+            world, name, lines = self.G.load(Path(d))
+            c = next(l for l in lines if l["kind"] == "call" and l["by"] == "B")
+            body = json.loads(c["request"])
+            body["messages"][1]["content"] = "The ford at the mill is unguarded.\n" + body["messages"][1]["content"]
+            c["request"] = json.dumps(body, sort_keys=True, ensure_ascii=False)
+            faults = self.G.check(world, lines, name)
+            self.assertTrue(any("RECEIPT_HASH_MISMATCH" in f for f in faults))
+            self.assertTrue(any(f.startswith("WIRE") and "not built from exactly" in f for f in faults))
+            self.assertTrue(any(f.startswith("W1") and "went over the wire to B" in f for f in faults))
+
+    def test_a_whisper_said_aloud_is_not_a_leak(self):
+        def loud(body: bytes) -> bytes:
+            return json.dumps({"choices": [{"message": {"content": "The ford at the mill is unguarded."}}]}).encode()
+        with tempfile.TemporaryDirectory() as d:
+            self.G.demo(Path(d), None, "stub-model", None, send=loud, scenes=1)
+            world, name, lines = self.G.load(Path(d))
+            self.assertEqual(self.G.check(world, lines, name), [])
+
+    def test_an_unreadable_answer_is_marked_not_guessed(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.G.demo(Path(d), None, "stub-model", None, send=lambda b: b"<html>502</html>", scenes=1)
+            world, name, lines = self.G.load(Path(d))
+            calls = [l for l in lines if l["kind"] == "call"]
+            self.assertTrue(all(l["text"] is None and l["status"] == "could_not_read" for l in calls))
+            self.assertEqual(self.G.check(world, lines, name), [])

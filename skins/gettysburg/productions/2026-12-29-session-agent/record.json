@@ -1,0 +1,160 @@
+{
+ "record": {
+  "record": "gettysburg.scene-I1.visit",
+  "api": "1.0",
+  "mode": "free",
+  "feed": "sim-cashtown",
+  "scene": "I.1",
+  "started": "10:15",
+  "now": "12:48",
+  "tick": 46081,
+  "ended": {
+   "reason": "end condition: your own eye classified Union lines west of the town",
+   "at": "12:48",
+   "tick": 46081
+  },
+  "played_min": 152,
+  "waited_min": 152,
+  "orders": [
+   {
+    "id": "O1",
+    "at": "11:39",
+    "line": "To General Hill: report the enemy's strength, unless he is found in force; by 12:00.",
+    "status": "receipt"
+   },
+   {
+    "id": "O2",
+    "at": "11:39",
+    "line": "Ride east on the pike toward the firing, to 10,200 yd.",
+    "status": "riding"
+   }
+  ],
+  "referee": {
+   "minutes": 0,
+   "first_opened": "12:48",
+   "offered": true
+  },
+  "first_report_age_min": 52,
+  "answers": {},
+  "paper_prototype_pass": {
+   "age_within_15": null
+  },
+  "opened": [],
+  "state_hash": "4393a79c42ae1751c2577ca8f19f867cee73081a0714ca5102bf8bbfd64eadf6",
+  "commands": [
+   {
+    "tick": 36945,
+    "at": "10:15",
+    "cmd": "begin",
+    "args": {
+     "mode": "free"
+    }
+   },
+   {
+    "tick": 36945,
+    "at": "10:15",
+    "cmd": "ask",
+    "args": {
+     "at": "cs/lee/map"
+    }
+   },
+   {
+    "tick": 37305,
+    "at": "10:21",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 37305,
+    "at": "10:21",
+    "cmd": "ask",
+    "args": {
+     "at": "cs/lee/tray"
+    }
+   },
+   {
+    "tick": 41985,
+    "at": "11:39",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 41986,
+    "at": "11:39",
+    "cmd": "order",
+    "args": {
+     "kind": "write",
+     "intent": "report_strength",
+     "condition": "unless_in_force",
+     "by": "12:00"
+    }
+   },
+   {
+    "tick": 41987,
+    "at": "11:39",
+    "cmd": "order",
+    "args": {
+     "kind": "ride"
+    }
+   },
+   {
+    "tick": 43863,
+    "at": "12:11",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 43890,
+    "at": "12:11",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 44365,
+    "at": "12:19",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 44523,
+    "at": "12:22",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 45961,
+    "at": "12:46",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 46021,
+    "at": "12:47",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 46081,
+    "at": "12:48",
+    "cmd": "wait",
+    "args": {}
+   },
+   {
+    "tick": 46081,
+    "at": "12:48",
+    "cmd": "referee",
+    "args": {
+     "open": true
+    }
+   },
+   {
+    "tick": 46081,
+    "at": "12:48",
+    "cmd": "referee",
+    "args": {
+     "open": false
+    }
+   }
+  ]
+ }
+}

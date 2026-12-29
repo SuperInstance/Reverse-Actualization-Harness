@@ -41,3 +41,4 @@ idea gets its shape, the useful parts move into it and the rest stays as the rec
 | [034 The first skin is a battlefield](034-the-first-skin-is-a-battlefield.md) | the Gettysburg game already carries many of these notes; what it lacked was the line between engine and skin |
 | [035 The engine is an operational fiction](035-the-engine-is-an-operational-fiction.md) | not an engine with input plugs: a fiction with laws, where reality takes a seat or becomes a room, read from stage, erised and the MUD repos |
 | [036 The stage is a MUD the engineers build](036-the-stage-is-a-mud-the-engineers-build.md) | rooms as addresses, equipment with manuals, an NPC autonomy ladder, the tutor as onboarding, talk kept where it was asked; Scene I.1 built that way |
+| [037 The tape is written at the wire](037-the-tape-is-written-at-the-wire.md) | a played session replays from its record, and a gateway that holds the keys writes the tape and checks W1 on the bytes that crossed |
